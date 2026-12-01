@@ -11,7 +11,9 @@ export function formatDay(date: Date): string {
 }
 
 export function readingTime(body: string | undefined): number {
-  const text = body ?? "";
+  // 迁移过来的旧文里夹着 MathJax 的内联 SVG，路径数据会被当成几百个「英文单词」，
+  // 所以先用 <[^>]*> 把标签剥掉再数。
+  const text = (body ?? "").replace(/<[^>]*>/g, " ");
   const cjk = (text.match(/[\u4e00-\u9fa5]/g) ?? []).length;
   const latin = (text.replace(/[\u4e00-\u9fa5]/g, " ").match(/[A-Za-z0-9]+/g) ?? []).length;
   return Math.max(1, Math.round(cjk / 400 + latin / 220));
@@ -20,6 +22,7 @@ export function readingTime(body: string | undefined): number {
 export function excerptOf(body: string | undefined, limit = 110): string {
   const plain = (body ?? "")
     .replace(/```[\s\S]*?```/g, " ")
+    .replace(/<[^>]*>/g, " ")
     .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
     .replace(/^\s*[#>*\-+]+\s*/gm, "")
