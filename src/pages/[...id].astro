@@ -426,19 +426,36 @@ const shareCard = {
 
       btn.addEventListener("click", () => {
         const open = btn.getAttribute("aria-expanded") !== "true";
-        // 展开/收起会改掉目录高度（手机上差一千多像素），按绝对滚动位置留在原地
-        // 就会「跳到别处」。这里以正文为锚：改完把正文顶边拉回原处，视线不动。
-        const anchor = document.querySelector<HTMLElement>("article") ?? toc;
         const root = document.documentElement;
-        const before = anchor.getBoundingClientRect().top;
+        const article = document.querySelector<HTMLElement>("article");
         const previousBehavior = root.style.scrollBehavior;
         root.style.scrollBehavior = "auto";
 
-        btn.setAttribute("aria-expanded", String(open));
-        sync();
+        if (open) {
+          // 展开是要「看整张目录」，所以把目录顶边送到页头下方，
+          // 让人从第一条开始读；否则会停在目录中段。
+          const top = toc.getBoundingClientRect().top;
+          const offset = 88;
+          btn.setAttribute("aria-expanded", "true");
+          sync();
+          const target = Math.max(0, window.scrollY + top - offset);
+          window.scrollTo(0, target);
+        } else {
+          // 收起是回到阅读现场：视线锚在「此刻看得见的那块」上，
+          // 正文在视野里就锚正文，否则（还在目录里翻）锚目录顶边。
+          const viewport = window.innerHeight;
+          const articleTop = article?.getBoundingClientRect().top ?? Number.POSITIVE_INFINITY;
+          const anchor =
+            article && articleTop < viewport * 0.6 && articleTop > -viewport * 0.6 ? article : toc;
+          const before = anchor.getBoundingClientRect().top;
 
-        const delta = anchor.getBoundingClientRect().top - before;
-        if (Math.abs(delta) > 1) window.scrollBy(0, delta);
+          btn.setAttribute("aria-expanded", "false");
+          sync();
+
+          const delta = anchor.getBoundingClientRect().top - before;
+          if (Math.abs(delta) > 1) window.scrollBy(0, delta);
+        }
+
         root.style.scrollBehavior = previousBehavior;
       });
 
