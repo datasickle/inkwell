@@ -623,13 +623,34 @@ article :is(h1, h2, h3, h4) {
    把所有 svg 设成 display: block，会让公式从句子中间断开、独占一行。
    这里改回内联，垂直对齐沿用 MathJax 写在 svg 上的 vertical-align。
    ------------------------------------------------------------------ */
+/* 旧文迁移进来的 MathJax SVG：整段公式是固定宽度的，超宽的会把整页撑宽
+   （手机上表现为能横向拖动、右侧一片空白）。改成可横向滚动的行内块，
+   公式保持原始大小可读，页面宽度不再被撑开。 */
 article mjx-container {
-  display: inline;
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  vertical-align: middle;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 article mjx-container > svg {
   display: inline;
   vertical-align: inherit;
+}
+
+/* 没有输入设备能横滚时（例如打印），退化成等比缩小，避免被裁掉 */
+@media print {
+  article mjx-container {
+    overflow: visible;
+  }
+
+  article mjx-container > svg {
+    max-width: 100%;
+    height: auto;
+  }
 }
 
 /* ------------------------------------------------------------------
