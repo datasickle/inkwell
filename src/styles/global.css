@@ -762,7 +762,6 @@ html.dark .toc-link.is-active {
   .toc {
     max-height: 12rem;
     overflow-y: auto;
-    overscroll-behavior: contain;
     scrollbar-width: thin;
     scrollbar-color: rgb(0 0 0 / 0.28) transparent;
     -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.4rem), transparent);
@@ -790,9 +789,13 @@ html.dark .toc-link.is-active {
     background: rgb(255 255 255 / 0.32);
   }
 
-  /* 展开后就别再裁了 */
+  /* 展开后就别再裁了；同时把滚动容器属性一起撤掉——
+     留着 overflow:auto + overscroll-behavior:contain 会让手指落在目录上时
+     滚动被目录吃掉，页面反而划不动（手机上表现为「展开后滑不下去」）。 */
   .toc.is-open {
     max-height: none;
+    overflow: visible;
+    overscroll-behavior: auto;
     -webkit-mask-image: none;
     mask-image: none;
   }
