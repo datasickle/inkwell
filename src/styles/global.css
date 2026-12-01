@@ -731,6 +731,16 @@ html.dark .toc-link.is-active {
   display: none;
 }
 
+/* 窄屏目录跟在正文上方，旧文那种 40–50 条目录会把正文推到很下面。
+   这里给它一个固定高度自己滚，条数再多也只占六七行。 */
+@media (max-width: 1099px) {
+  .toc {
+    max-height: 12rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
 @media (min-width: 1100px) {
   .toc {
     position: fixed;
