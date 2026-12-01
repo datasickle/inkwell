@@ -426,8 +426,20 @@ const shareCard = {
 
       btn.addEventListener("click", () => {
         const open = btn.getAttribute("aria-expanded") !== "true";
+        // 展开/收起会改掉目录高度（手机上差一千多像素），按绝对滚动位置留在原地
+        // 就会「跳到别处」。这里以正文为锚：改完把正文顶边拉回原处，视线不动。
+        const anchor = document.querySelector<HTMLElement>("article") ?? toc;
+        const root = document.documentElement;
+        const before = anchor.getBoundingClientRect().top;
+        const previousBehavior = root.style.scrollBehavior;
+        root.style.scrollBehavior = "auto";
+
         btn.setAttribute("aria-expanded", String(open));
         sync();
+
+        const delta = anchor.getBoundingClientRect().top - before;
+        if (Math.abs(delta) > 1) window.scrollBy(0, delta);
+        root.style.scrollBehavior = previousBehavior;
       });
 
       onWin("resize", () => {
