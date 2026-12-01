@@ -135,6 +135,18 @@ const shareCard = {
               </a>
             ))}
           </nav>
+          {/* 窄屏目录限高自己滚；条数多时给一个明说的开关，免得看着像不能滚 */}
+          {toc.length > 8 && (
+            <button
+              type="button"
+              id="toc-toggle"
+              class="toc-toggle"
+              aria-expanded="false"
+              aria-controls="toc"
+            >
+              展开全部目录
+            </button>
+          )}
           {/* 宽屏时目录被抽到右侧固定，用它补回原来的间距 */}
           <div class="toc-gap" aria-hidden="true" />
         </>
@@ -395,6 +407,38 @@ const shareCard = {
       paint();
     }
 
+    /* ---------- 目录：窄屏可展开 ---------- */
+    function setupTocToggle() {
+      const toc = document.getElementById("toc");
+      const btn = document.getElementById("toc-toggle");
+      if (!toc || !btn) return;
+
+      const isNarrow = () => window.matchMedia("(max-width: 1099px)").matches;
+      const sync = () => {
+        const open = btn.getAttribute("aria-expanded") === "true";
+        toc.classList.toggle("is-open", open);
+        btn.textContent = open ? "收起目录" : "展开全部目录";
+      };
+
+      // 宽屏目录固定在右侧，本来就不限高，按钮没用
+      btn.hidden = !isNarrow();
+      sync();
+
+      btn.addEventListener("click", () => {
+        const open = btn.getAttribute("aria-expanded") !== "true";
+        btn.setAttribute("aria-expanded", String(open));
+        sync();
+      });
+
+      onWin("resize", () => {
+        btn.hidden = !isNarrow();
+        if (!isNarrow()) {
+          btn.setAttribute("aria-expanded", "false");
+          sync();
+        }
+      });
+    }
+
     function boot() {
       const article = document.querySelector<HTMLElement>("article");
       // 换页后会由 astro:page-load 再调一次；同一份 DOM 只绑一次
@@ -403,6 +447,7 @@ const shareCard = {
 
       enhanceCodeBlocks();
       setupReading();
+      setupTocToggle();
     }
 
     onPageLoad(boot);
