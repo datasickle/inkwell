@@ -1,0 +1,12 @@
+import fs from "node:fs";
+const p = "C:/Users/AVS17500/Documents/deepseek-harness/default-workspace/blog-redeploy/deploy/2020/12/19/java/mei-ju/index.html";
+const h = fs.readFileSync(p, "utf8");
+const s = h.indexOf('id="articleContent"');
+console.log("container at", s);
+console.log(h.slice(s, s + 700));
+console.log("\n...copyright...");
+const t = h.indexOf("post-copyright");
+console.log("post-copyright at", t);
+console.log(h.slice(t - 400, t + 700));
+console.log("\n...是否有 h1 在正文开头...");
+console.log(h.slice(h.indexOf(">", s) + 1, h.indexOf(">", s) + 200));
