@@ -188,6 +188,13 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
   });
 }
 
+// 站标只取一次；取不到就让页眉退回「只有站名」的样子，不阻塞出图
+let logoPromise: Promise<HTMLImageElement | null> | null = null;
+function loadLogo(): Promise<HTMLImageElement | null> {
+  if (!logoPromise) logoPromise = loadImage("/images/avatar.png");
+  return logoPromise;
+}
+
 export async function createShareCard(data: ShareCardData): Promise<HTMLCanvasElement> {
   const dpr = 2;
   const canvas = document.createElement("canvas");
@@ -207,10 +214,33 @@ export async function createShareCard(data: ShareCardData): Promise<HTMLCanvasEl
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, W, H);
 
-  // 页眉：站名 + 域名
+  // 页眉：站标 + 站名 + 域名
+  // 站标用关于页那张头像（手绘小幽灵），圆形裁切；卡片底色是浅灰，
+  // 图标本身是白底线稿，所以里面先铺一层白再描一圈细边，免得糊在一起。
+  const LOGO = 64;
+  const logoY = 78;
+  const logo = await loadLogo();
+  let nameX = PAD;
+  if (logo) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(PAD + LOGO / 2, logoY + LOGO / 2, LOGO / 2, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(PAD, logoY, LOGO, LOGO);
+    ctx.drawImage(logo, PAD, logoY, LOGO, LOGO);
+    ctx.restore();
+    ctx.beginPath();
+    ctx.arc(PAD + LOGO / 2, logoY + LOGO / 2, LOGO / 2 - 0.5, 0, Math.PI * 2);
+    ctx.strokeStyle = "#e2e2e2";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    nameX = PAD + LOGO + 22;
+  }
+
   ctx.fillStyle = INK;
   ctx.font = `600 30px ${FONT}`;
-  ctx.fillText(data.site, PAD, 88);
+  ctx.fillText(data.site, nameX, 88);
 
   ctx.fillStyle = FAINT;
   ctx.font = `400 22px ${FONT}`;
