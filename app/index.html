@@ -7,8 +7,12 @@
     <meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)" />
     <title>inkwell editor</title>
     <link rel="stylesheet" href="./app.css" />
+    <!-- 预览里的公式：KaTeX 跟着写作台一起打包，离线也能渲染 -->
+    <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
   </head>
   <body class="view-list tab-write">
+    <script src="./vendor/katex/katex.min.js"></script>
+    <script src="./vendor/katex/contrib/auto-render.min.js"></script>
     <!-- 网络操作期间的不确定进度条：GitHub 接口给不出真实百分比，不假装 -->
     <div class="progress" id="progress" role="progressbar" aria-hidden="true"><i></i></div>
 
@@ -345,10 +349,32 @@
       }
 
       let previewTimer = 0;
+
+      // 预览里的公式用 KaTeX 现渲染：写错了会当场标红，不用等构建失败才发现
+      function renderMath(root) {
+        if (!root || !window.renderMathInElement) return;
+        try {
+          window.renderMathInElement(root, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '\\[', right: '\\]', display: true },
+              { left: '$', right: '$', display: false },
+              { left: '\\(', right: '\\)', display: false },
+            ],
+            throwOnError: false,
+            errorColor: '#a8412c',
+            ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+          });
+        } catch (err) {
+          console.warn('公式渲染失败', err);
+        }
+      }
+
       function schedulePreview() {
         clearTimeout(previewTimer);
         previewTimer = setTimeout(() => {
           el.prose.innerHTML = previewHtml(el.body.value || '（还没写内容）');
+          renderMath(el.prose);
         }, 120);
       }
 

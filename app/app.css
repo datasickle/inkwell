@@ -963,3 +963,20 @@ body.mode-note .meta-row:first-of-type {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
+
+/* ---------- 预览里的公式（KaTeX） ---------- */
+/* 窄屏下块级公式横向滚动，不要把整个预览撑宽 */
+.prose .katex-display {
+  margin: 0.6em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0;
+}
+.prose .katex {
+  font-size: 1.02em;
+}
+/* 写错的公式由 KaTeX 标红；这里只保证它不会被截断 */
+.prose .katex-error {
+  color: var(--danger, #a8412c);
+  white-space: pre-wrap;
+}

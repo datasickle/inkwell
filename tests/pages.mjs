@@ -2,7 +2,7 @@
 // 跑法：先 npm run build，再 node tests/pages.mjs
 // 查的是 dist 的实际输出：卡片数量、入口指向、sitemap 收录。
 
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const DIST = 'dist';
@@ -88,6 +88,17 @@ if (withImage) {
 }
 const rssXml = readFileSync(join(DIST, 'rss.xml'), 'utf8');
 ok('feed 里带 copyright', rssXml.includes('<copyright>'));
+
+console.log('\n写作台预览的公式');
+const appHtml = readFileSync(join(DIST, 'app', 'index.html'), 'utf8');
+ok('引了 KaTeX 样式', appHtml.includes('vendor/katex/katex.min.css'));
+ok('引了 KaTeX 与 auto-render', appHtml.includes('vendor/katex/katex.min.js') && appHtml.includes('vendor/katex/contrib/auto-render.min.js'));
+ok('预览里会调用 KaTeX', appHtml.includes('renderMath(el.prose') && appHtml.includes('window.renderMathInElement'));
+for (const f of ['katex.min.js', 'katex.min.css', 'contrib/auto-render.min.js']) {
+  ok(`打包了 ${f}`, existsSync(join(DIST, 'app', 'vendor', 'katex', f)));
+}
+ok('打包了字体', existsSync(join(DIST, 'app', 'vendor', 'katex', 'fonts')) && readdirSync(join(DIST, 'app', 'vendor', 'katex', 'fonts')).some((f) => f.endsWith('.woff2')));
+ok('/app 不带斜杠也能取到字体', existsSync(join(DIST, 'vendor', 'katex', 'fonts')));
 
 console.log(`\n${pass} 通过，${fail} 失败`);
 process.exit(fail === 0 ? 0 : 1);
