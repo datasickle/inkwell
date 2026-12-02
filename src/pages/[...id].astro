@@ -169,20 +169,20 @@ const shareCard = {
       (older || newer) && (
         <nav
           aria-label="上下篇"
-          class="animate mt-10 grid gap-2 border-t border-black/10 pt-8 sm:grid-cols-2 dark:border-white/15"
+          class="animate mt-10 grid grid-cols-2 gap-3 border-t border-black/10 pt-8 sm:gap-2 dark:border-white/15"
         >
           {older && (
             <a
               href={`/${older.id}/`}
-              class="group -mx-3 rounded-lg px-3 py-3 transition-colors duration-300 hover:bg-black/5 dark:hover:bg-white/5 sm:col-start-1"
+              class="group -mx-2 rounded-lg px-2 py-2.5 transition-colors duration-300 hover:bg-black/5 sm:-mx-3 sm:px-3 sm:py-3 dark:hover:bg-white/5"
             >
-              <span class="flex items-center gap-1.5 text-xs opacity-50">
+              <span class="flex items-center gap-1.5 text-[11px] opacity-50 sm:text-xs">
                 <span aria-hidden="true">←</span> 上一篇
               </span>
-              <span class="mt-1.5 block text-sm font-medium leading-snug text-black/75 transition-colors group-hover:text-black dark:text-white/75 dark:group-hover:text-white">
+              <span class="mt-1.5 block text-[13px] font-medium leading-snug sm:text-sm text-black/75 transition-colors group-hover:text-black dark:text-white/75 dark:group-hover:text-white">
                 {older.data.title}
               </span>
-              <span class="mt-1 block text-xs opacity-40">
+              <span class="mt-1 block text-[11px] opacity-40 sm:text-xs">
                 <FormattedDate date={older.data.date} variant="short" />
               </span>
             </a>
@@ -190,15 +190,15 @@ const shareCard = {
           {newer && (
             <a
               href={`/${newer.id}/`}
-              class="group -mx-3 rounded-lg px-3 py-3 transition-colors duration-300 hover:bg-black/5 dark:hover:bg-white/5 sm:col-start-2 sm:text-right"
+              class="group -mx-2 rounded-lg px-2 py-2.5 text-right transition-colors duration-300 hover:bg-black/5 sm:-mx-3 sm:px-3 sm:py-3 dark:hover:bg-white/5"
             >
-              <span class="flex items-center gap-1.5 text-xs opacity-50 sm:justify-end">
+              <span class="flex items-center justify-end gap-1.5 text-[11px] opacity-50 sm:text-xs">
                 下一篇 <span aria-hidden="true">→</span>
               </span>
-              <span class="mt-1.5 block text-sm font-medium leading-snug text-black/75 transition-colors group-hover:text-black dark:text-white/75 dark:group-hover:text-white">
+              <span class="mt-1.5 block text-[13px] font-medium leading-snug sm:text-sm text-black/75 transition-colors group-hover:text-black dark:text-white/75 dark:group-hover:text-white">
                 {newer.data.title}
               </span>
-              <span class="mt-1 block text-xs opacity-40">
+              <span class="mt-1 block text-[11px] opacity-40 sm:text-xs">
                 <FormattedDate date={newer.data.date} variant="short" />
               </span>
             </a>
