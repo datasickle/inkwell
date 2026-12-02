@@ -36,7 +36,7 @@ const all = readFileSync(join(DIST, 'posts', 'index.html'), 'utf8');
 console.log('\n首页');
 ok('只列最近三条', countCards(home) === Math.min(3, total), `实际 ${countCards(home)} 张，文章共 ${total} 篇`);
 ok('入口指向 /posts/ 而不是归档', home.includes('href="/posts/"'));
-ok('入口行带总数', home.includes(`共 ${total} 篇`));
+ok('入口跟年份同一行，只出现一次', (home.match(/全部文章/g) ?? []).length === 1, `实际 ${(home.match(/全部文章/g) ?? []).length} 次`);
 
 console.log('\n全部文章');
 ok('页面存在', existsSync(join(DIST, 'posts', 'index.html')));
