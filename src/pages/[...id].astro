@@ -174,7 +174,7 @@ const shareCard = {
           {older && (
             <a
               href={`/${older.id}/`}
-              class="group -mx-2 rounded-lg px-2 py-2.5 transition-colors duration-300 hover:bg-black/5 sm:-mx-3 sm:px-3 sm:py-3 dark:hover:bg-white/5"
+              class={`group -mx-2 rounded-lg px-2 py-2.5 transition-colors duration-300 hover:bg-black/5 sm:-mx-3 sm:px-3 sm:py-3 dark:hover:bg-white/5${newer ? "" : " col-span-2"}`}
             >
               <span class="flex items-center gap-1.5 text-[11px] opacity-50 sm:text-xs">
                 <span aria-hidden="true">←</span> 上一篇
@@ -190,7 +190,7 @@ const shareCard = {
           {newer && (
             <a
               href={`/${newer.id}/`}
-              class="group -mx-2 rounded-lg px-2 py-2.5 text-right transition-colors duration-300 hover:bg-black/5 sm:-mx-3 sm:px-3 sm:py-3 dark:hover:bg-white/5"
+              class={`group -mx-2 rounded-lg px-2 py-2.5 text-right transition-colors duration-300 hover:bg-black/5 sm:-mx-3 sm:px-3 sm:py-3 dark:hover:bg-white/5${older ? "" : " col-span-2"}`}
             >
               <span class="flex items-center justify-end gap-1.5 text-[11px] opacity-50 sm:text-xs">
                 下一篇 <span aria-hidden="true">→</span>
