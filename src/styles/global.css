@@ -1109,3 +1109,29 @@ html.dark a.tag-pill:hover {
   border-color: rgb(255 255 255 / 0.3);
   color: #fff;
 }
+
+/*
+ * KaTeX 公式
+ * 旧文里有些公式很长（含 cases 环境），窄屏下允许横向滚动，别把整页撑宽。
+ */
+article .katex {
+  font-size: 1.04em;
+}
+
+article .katex-display {
+  margin: 1.1em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 2px;
+}
+
+article .katex-display > .katex {
+  font-size: 1.02em;
+}
+
+@media (max-width: 640px) {
+  article .katex {
+    font-size: 0.98em;
+  }
+}
+
