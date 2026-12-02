@@ -35,7 +35,10 @@
     "@capacitor/cli": "^8.6.2",
     "@tailwindcss/typography": "^0.5.20",
     "autoprefixer": "^10.7.0",
+    "katex": "^0.19.1",
     "postcss": "^8.5.33",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
     "tailwindcss": "^3.4.19"
   }
 }
