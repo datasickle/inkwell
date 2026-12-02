@@ -77,7 +77,7 @@ function inline(nodes) {
 const images = []; // {src, out}
 function imgMarkdown(node) {
   const src = node.properties?.src || "";
-  const alt = node.properties?.alt || "";
+  const alt = node.properties?.alt || `图 ${images.length + 1}`;
   if (!src) return "";
   const found = images.find((x) => x.src === src);
   if (found) return `![${alt}](${found.out})`;

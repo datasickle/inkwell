@@ -24,4 +24,4 @@ draft: false
 
 **图示：**
 
-![](/images/20201223-xian-c-01.png)
+![图 1](/images/20201223-xian-c-01.png)
