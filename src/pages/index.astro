@@ -5,7 +5,7 @@ import ArrowCard from "../components/ArrowCard.astro";
 import Link from "../components/Link.astro";
 import { getCollection } from "astro:content";
 import type { CollectionEntry } from "astro:content";
-import { yearOf, fmtShort } from "../lib/datetime";
+import { fmtShort } from "../lib/datetime";
 import { excerptOf } from "../lib/format";
 import { sortNotes } from "../lib/notes";
 import site from "../../site.json";
@@ -19,17 +19,6 @@ const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
 // 首页只露最近三条：一是别把下面的碎片区块挤到看不见，二是新读者只需要
 // “这人最近在写什么”这个信号，翻旧文走 /archive/
 const latest = posts.slice(0, 3);
-
-const groups: { year: number; items: CollectionEntry<"blog">[] }[] = [];
-for (const post of latest) {
-  const year = yearOf(post.data.date);
-  const last = groups[groups.length - 1];
-  if (last && last.year === year) {
-    last.items.push(post);
-  } else {
-    groups.push({ year, items: [post] });
-  }
-}
 
 // 首页只露最近三条：多了会把文章列表的节奏打散
 const notes = sortNotes(
@@ -59,34 +48,28 @@ const notes = sortNotes(
         posts.length === 0 ? (
           <p class="animate text-sm">还没有文章。用写作台写下第一篇吧。</p>
         ) : (
-          <div class="space-y-10">
-            {groups.map((group, index) => (
-              <section class="animate space-y-4">
-                <div class="flex items-baseline justify-between gap-4">
-                  <div class="text-xs font-semibold tracking-[0.2em] opacity-50">
-                    {group.year}
-                  </div>
-                  {index === 0 && (
-                    <Link
-                      href="/posts/"
-                      prefetch="viewport"
-                      underline={false}
-                      class="text-xs opacity-55 hover:opacity-100"
-                    >
-                      全部文章 →
-                    </Link>
-                  )}
-                </div>
-                <ul class="flex flex-col gap-4">
-                  {group.items.map((post) => (
-                    <li>
-                      <ArrowCard entry={post} />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
-          </div>
+          <section class="animate space-y-4">
+            <div class="flex items-baseline justify-between gap-4">
+              <h2 class="text-xs font-semibold tracking-[0.2em] opacity-50">
+                文章
+              </h2>
+              <Link
+                href="/posts/"
+                prefetch="viewport"
+                underline={false}
+                class="text-xs opacity-55 hover:opacity-100"
+              >
+                全部文章 →
+              </Link>
+            </div>
+            <ul class="flex flex-col gap-4">
+              {latest.map((post) => (
+                <li>
+                  <ArrowCard entry={post} />
+                </li>
+              ))}
+            </ul>
+          </section>
         )
       }
 
