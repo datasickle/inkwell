@@ -423,6 +423,29 @@ html.dark .share-btn:hover {
   pointer-events: none;
 }
 
+/* 生成图片时的小转圈：放在菜单项里，点下去就有反馈，不用干等 */
+.share-menu-item .share-spinner {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+  border-right-color: transparent;
+  animation: share-spin 0.7s linear infinite;
+}
+
+@keyframes share-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .share-menu-item .share-spinner {
+    animation-duration: 2.4s;
+  }
+}
+
 html.dark .share-menu {
   background: #1d1d1d;
   border-color: rgb(255 255 255 / 0.12);

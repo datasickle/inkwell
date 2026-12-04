@@ -207,8 +207,17 @@ export function setupShare() {
   }
 
   itemCard.addEventListener("click", async () => {
-    closeMenu(false);
-    if (!data.title) return;
+    if (!data.title || itemCard.getAttribute("aria-busy") === "true") return;
+    // 菜单先别收：收起之后转圈就看不见了，等于点完一片空白
+    const label = itemCard.querySelector("span");
+    const icon = itemCard.querySelector("svg");
+    const originalLabel = label?.textContent ?? "";
+    const spinner = document.createElement("span");
+    spinner.className = "share-spinner";
+    spinner.setAttribute("aria-hidden", "true");
+    if (icon) (icon as SVGElement).style.display = "none";
+    itemCard.insertBefore(spinner, itemCard.firstChild);
+    if (label) label.textContent = "正在生成…";
     itemCard.setAttribute("aria-busy", "true");
     try {
       const canvas = await createShareCard(data);
@@ -236,12 +245,16 @@ export function setupShare() {
         img.decode().catch(() => {}),
         new Promise((done) => window.setTimeout(done, 1200)),
       ]);
+      closeMenu(false);
       lockScroll();
       modal.hidden = false;
       closeBtn!.focus({ preventScroll: true });
     } catch {
       flash("这张卡片没能生成，换用「复制链接」也可以");
     } finally {
+      spinner.remove();
+      if (icon) (icon as SVGElement).style.display = "";
+      if (label) label.textContent = originalLabel;
       itemCard.removeAttribute("aria-busy");
     }
   });
