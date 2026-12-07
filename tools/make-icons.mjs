@@ -39,16 +39,18 @@ for (const [file, size] of jobs) {
   console.log(`${file}  ${size}×${size}${size <= 32 ? "（头部特写）" : ""}`);
 }
 
-// 页头站名前面的小圆标：比 16px 的 favicon 大，取景放宽一点，头发别被圆边切掉
-const MARK = { left: 110, top: 118, width: 420, height: 420 };
+// 页头站名前面的小圆标：整只小幽灵缩进圆里（28px 下要能认出脸），四周留白由图片自己带
+const MARK = { ratio: 0.68 };
 for (const size of [56, 112]) {
+  const inner = Math.round(size * MARK.ratio);
+  const pad = Math.round((size - inner) / 2);
   await sharp(SRC)
-    .extract(MARK)
-    .resize(size, size, { fit: "cover" })
+    .resize(inner, inner, { fit: "cover", position: "centre" })
     .flatten({ background: WHITE })
+    .extend({ top: pad, bottom: pad, left: pad, right: pad, background: WHITE })
     .png({ compressionLevel: 9 })
     .toFile(`public/images/mark-${size}.png`);
-  console.log(`public/images/mark-${size}.png  ${size}×${size}`);
+  console.log(`public/images/mark-${size}.png  ${size}×${size}（整图缩到 ${inner}px 居中，四周留白）`);
 }
 
 // maskable：留出安全区，四周补白，免得被 Android 的圆形遮罩切掉脑袋
