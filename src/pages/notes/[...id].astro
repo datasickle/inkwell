@@ -76,13 +76,13 @@ const shareCard = {
   readingPrefs
 >
   <Container>
-    <div class="animate">
-      <BackToPrev href="/notes/">全部{label}</BackToPrev>
-    </div>
+    <div class="note-detail">
+      <div class="note-back animate">
+        <BackToPrev href="/notes/">全部{label}</BackToPrev>
+      </div>
 
-    <div class="my-8 space-y-2">
-      <div class="animate flex flex-wrap items-center gap-x-1.5 gap-y-1.5 text-sm">
-        <time datetime={isoZoned(note.data.date)} class="tabular-nums opacity-70">{stamp}</time>
+      <div class="note-meta animate">
+        <time datetime={isoZoned(note.data.date)} class="tabular-nums">{stamp}</time>
         {
           note.data.tags.length > 0 && (
             <span class="tag-row">
@@ -93,38 +93,156 @@ const shareCard = {
             </span>
           )
         }
+        <div class="note-share">
+          <Share data={shareCard} label={`${label}分享卡片`} />
+        </div>
       </div>
+
+      <article class="note-article animate">
+        <Content />
+      </article>
+
+      <nav class="note-nav animate">
+        <div class="max-w-[45%] space-y-1">
+          {
+            older && (
+              <>
+                <div class="text-xs opacity-50">上一条</div>
+                <a href={`/notes/${older.id}/`}>{noteTitle(older.body, 34)}</a>
+              </>
+            )
+          }
+        </div>
+        <div class="ml-auto max-w-[45%] space-y-1 text-right">
+          {
+            newer && (
+              <>
+                <div class="text-xs opacity-50">下一条</div>
+                <a href={`/notes/${newer.id}/`}>{noteTitle(newer.body, 34)}</a>
+              </>
+            )
+          }
+        </div>
+      </nav>
     </div>
-
-    <article class="animate">
-      <Content />
-    </article>
-
-    <Share data={shareCard} label={`${label}分享卡片`} />
-
-    <nav class="animate mt-14 flex flex-wrap justify-between gap-6 border-t border-black/10 pt-6 text-sm dark:border-white/15">
-      <div class="max-w-[45%] space-y-1">
-        {
-          older && (
-            <>
-              <div class="text-xs opacity-50">上一条</div>
-              <a href={`/notes/${older.id}/`}>{noteTitle(older.body, 34)}</a>
-            </>
-          )
-        }
-      </div>
-      <div class="ml-auto max-w-[45%] space-y-1 text-right">
-        {
-          newer && (
-            <>
-              <div class="text-xs opacity-50">下一条</div>
-              <a href={`/notes/${newer.id}/`}>{noteTitle(newer.body, 34)}</a>
-            </>
-          )
-        }
-      </div>
-    </nav>
   </Container>
+
+  <style>
+    /* 碎片正文当主体：字号抬一档、四周留够，其余元素一律让位 */
+    .note-detail {
+      max-width: 36em;
+    }
+
+    .note-back :global(a) {
+      padding-right: 0.5rem;
+      font-size: 0.8125rem;
+      border-color: transparent;
+      opacity: 0.7;
+      transition: opacity 0.2s ease;
+    }
+
+    .note-back :global(a:hover) {
+      opacity: 1;
+    }
+
+    .note-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.625rem;
+      margin-top: 2.25rem;
+      font-size: 0.78rem;
+      color: rgb(0 0 0 / 0.55);
+    }
+
+    html.dark .note-meta {
+      color: rgb(255 255 255 / 0.55);
+    }
+
+    .note-meta :global(.tag-pill) {
+      opacity: 0.9;
+    }
+
+    html.dark .note-meta :global(.tag-pill) {
+      color: rgb(255 255 255 / 0.78);
+      border-color: rgb(255 255 255 / 0.18);
+    }
+
+    /* 分享挪到元信息这一行的右端，正文下面不再跟按钮 */
+    .note-share {
+      margin-left: auto;
+    }
+
+    .note-share > :global(div) {
+      margin-top: 0;
+    }
+
+    .note-share :global(.share-btn) {
+      padding: 4px 9px;
+      font-size: 12px;
+      color: inherit;
+      border-color: rgb(0 0 0 / 0.1);
+      background: transparent;
+    }
+
+    html.dark .note-share :global(.share-btn) {
+      border-color: rgb(255 255 255 / 0.14);
+    }
+
+    .note-article {
+      margin-top: 1.75rem;
+      font-size: calc(var(--read-size, 1rem) * 1.0625);
+      line-height: calc(var(--read-leading, 1.75) * 1.09);
+      letter-spacing: 0.008em;
+      color: rgb(0 0 0 / 0.88);
+    }
+
+    html.dark .note-article {
+      color: rgb(255 255 255 / 0.88);
+    }
+
+    .note-article :global(p) {
+      margin: 0;
+    }
+
+    .note-article :global(p + p) {
+      margin-top: 1.15em;
+    }
+
+    .note-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1.5rem;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgb(0 0 0 / 0.06);
+      font-size: 0.8125rem;
+    }
+
+    html.dark .note-nav {
+      border-top-color: rgb(255 255 255 / 0.08);
+    }
+
+    .note-nav :global(a) {
+      color: rgb(0 0 0 / 0.7);
+      text-decoration: none;
+    }
+
+    .note-nav :global(a:hover) {
+      color: rgb(0 0 0 / 0.95);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    html.dark .note-nav :global(a) {
+      color: rgb(255 255 255 / 0.7);
+    }
+
+    html.dark .note-nav :global(a:hover) {
+      color: rgb(255 255 255 / 0.95);
+    }
+  </style>
 
 
 </Base>
