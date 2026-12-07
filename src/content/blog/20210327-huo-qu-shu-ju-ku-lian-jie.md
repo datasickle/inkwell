@@ -2,7 +2,7 @@
 title: 获取数据库连接
 date: 2021-03-27
 tags: [Java, JDBC]
-summary: 第2章：获取数据库连接 导入驱动包 Driver接口，是位于java.sql.Driver下的一个接口。 每个驱动程序类…
+summary: "JDBC 第一步：导入驱动包、加载 Driver、用 DriverManager 拿到一个 Connection。"
 draft: false
 ---
 

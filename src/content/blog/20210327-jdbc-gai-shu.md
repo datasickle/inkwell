@@ -2,7 +2,7 @@
 title: JDBC的概述
 date: 2021-03-27
 tags: [Java, JDBC]
-summary: 注：本文中内容基本都来自 尚硅谷 的JDBC视频教程，图是自己重新照画了。 第1章：JDBC的概述 1.1 数据的持久化…
+summary: "JDBC 是 Java 访问数据库的一套 API，各家数据库厂商提供实现。本文是概述笔记。"
 draft: false
 ---
 

@@ -15,15 +15,28 @@ export const GET: APIRoute = async () => {
     await getCollection("notes", ({ data }) => !data.draft)
   );
 
-  const plain = (body: string | undefined) =>
-    (body ?? "")
-      .replace(/```[\s\S]*?```/g, " ")
-      .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
-      .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-      .replace(/[#>*_`~|]/g, " ")
+  const stripTags = (s: string) =>
+    s.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+
+  // 剥掉内联标签后会剩下多余空格：「是为了 完成特定任务 。」→「是为了完成特定任务。」
+  const tidy = (s: string) =>
+    s
+      .replace(/\s+([，。、；：？！）】》」…])/g, "$1")
+      .replace(/([（【《「])\s+/g, "$1")
+      .replace(/([\u4e00-\u9fa5])\s+([\u4e00-\u9fa5])/g, "$1$2")
       .replace(/\s+/g, " ")
-      .trim()
-      .slice(0, 2000);
+      .trim();
+
+  const plain = (body: string | undefined) =>
+    tidy(
+      (body ?? "")
+        // 先去掉围栏代码块：里面的 Map<String, Object> 不能被当成 HTML 标签剥掉
+        .replace(/```[\s\S]*?```/g, " ")
+        .replace(/<[^>]*>/g, " ")
+        .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+        .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+        .replace(/[#>*_`~|]/g, " ")
+    ).slice(0, 2000);
 
   const items = posts.map((post) => ({
     type: "post",
@@ -32,7 +45,7 @@ export const GET: APIRoute = async () => {
     title: post.data.title,
     date: post.data.date.getTime(),
     tags: post.data.tags,
-    summary: post.data.summary || excerptOf(post.body, 160),
+    summary: tidy(stripTags(post.data.summary || excerptOf(post.body, 160))),
     text: plain(post.body),
   }));
 
