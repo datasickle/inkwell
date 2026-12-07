@@ -17,7 +17,7 @@ interface Props {
 const { showReadingPrefs = false } = Astro.props;
 ---
 
-<footer class="animate">
+<footer class="animate pb-8 sm:pb-11">
   <Container>
     <div class="relative">
       <div class="absolute right-0 -top-20">
@@ -28,7 +28,9 @@ const { showReadingPrefs = false } = Astro.props;
       手机上两行居中：第一行「署名 + 图标」，第二行许可；桌面恢复一行（署名、许可在左，图标在右）。
       靠 order 重排，避免把同一组图标写两遍——按钮 id 是唯一绑定，重复会坏。
     */}
-    <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 text-[13px] leading-6 sm:flex-nowrap sm:justify-between sm:gap-4 sm:text-sm">
+    <div
+      class="mt-10 flex flex-wrap items-center justify-center gap-x-2 gap-y-2 rounded-none border-t border-black/[.075] pt-6 pb-2.5 text-[12.5px] leading-6 text-black/60 sm:flex-nowrap sm:justify-between sm:gap-4 dark:border-white/10 dark:text-white/60"
+    >
       <span class="order-1 whitespace-nowrap">&copy; {year} {site.author}</span>
       <span class="hidden opacity-40 sm:order-1 sm:inline" aria-hidden="true">·</span>
       <div class="order-2 flex items-center gap-1 sm:order-3">
