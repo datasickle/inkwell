@@ -35,7 +35,9 @@ ok('月份是日历弹层', list.includes('id="month-btn"') && list.includes('id
 const monthCells = (list.match(/data-month-cell="/g) ?? []).length;
 ok('日历里有 12 个格子', monthCells === 12);
 ok('年份是自绘下拉', list.includes('id="year-btn"') && list.includes('id="year-menu"') && !list.includes('id="notes-year"'));
-ok('有条数计数', list.includes('notes-count'));
+ok('筛选条是共用组件', list.includes('data-filter-bar'));
+ok('每条都挂了筛选钩子', list.includes('data-filter-item'));
+ok('有条数计数', list.includes('filter-count'));
 ok(
   '空集合时给的是空状态，不是空墙',
   cards > 0 || list.includes('还没有碎片')

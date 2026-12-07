@@ -1,10 +1,11 @@
 ---
 import Base from "../layouts/Base.astro";
+import ArchiveFilter from "../components/ArchiveFilter.astro";
 import Container from "../components/Container.astro";
 import ArrowCard from "../components/ArrowCard.astro";
 import { getCollection } from "astro:content";
 import type { CollectionEntry } from "astro:content";
-import { yearOf } from "../lib/datetime";
+import { partsOf, yearOf } from "../lib/datetime";
 
 // 全部文章：首页只露三条，翻全量走这里。排序口径与首页、归档保持一致
 const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
@@ -19,6 +20,8 @@ for (const post of posts) {
   if (last && last.year === year) last.items.push(post);
   else groups.push({ year, items: [post] });
 }
+
+const years = [...new Set(groups.map((group) => group.year))].sort();
 ---
 
 <Base title="全部文章">
@@ -35,22 +38,36 @@ for (const post of posts) {
         groups.length === 0 ? (
           <p class="animate text-sm">还没有文章。用写作台写下第一篇吧。</p>
         ) : (
-          <div class="space-y-10">
-            {groups.map((group) => (
-              <section class="animate space-y-4">
-                <div class="text-xs font-semibold tracking-[0.2em] opacity-50">
-                  {group.year}
-                </div>
-                <ul class="flex flex-col gap-4">
-                  {group.items.map((post) => (
-                    <li>
-                      <ArrowCard entry={post} />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
-          </div>
+          <>
+            <ArchiveFilter years={years} count={posts.length} unit="篇" />
+
+            <div class="space-y-10 animate" data-filter-list>
+              {groups.map((group) => (
+                <section class="space-y-4" data-filter-group>
+                  <div class="text-xs font-semibold tracking-[0.2em] opacity-50">
+                    {group.year}
+                  </div>
+                  <ul class="flex flex-col gap-4">
+                    {group.items.map((post) => {
+                      const p = partsOf(post.data.date);
+                      return (
+                        <li
+                          data-filter-item
+                          data-year={p.y}
+                          data-month={`${p.y}-${p.m}`}
+                        >
+                          <ArrowCard entry={post} />
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              ))}
+            </div>
+            <p class="text-sm" data-filter-empty hidden>
+              这个月还没有文章。
+            </p>
+          </>
         )
       }
     </div>

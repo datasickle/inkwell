@@ -43,6 +43,10 @@ ok('页面存在', existsSync(join(DIST, 'posts', 'index.html')));
 ok('卡片数量等于文章总数', countCards(all) === total, `实际 ${countCards(all)} 张，文章共 ${total} 篇`);
 ok('标题是「全部文章」', all.includes('全部文章'));
 ok('有总数', all.includes(`共 ${total} 篇`));
+ok('带筛选条（与碎片页同一套）', all.includes('data-filter-bar') && all.includes('id="month-btn"'));
+ok('日历里有 12 个格子', (all.match(/data-month-cell="/g) ?? []).length === 12);
+ok('每张卡片都挂了筛选钩子', (all.match(/data-filter-item/g) ?? []).length === total);
+ok('年份分组挂了分组钩子', all.includes('data-filter-group'));
 
 console.log('\n归档没被顶掉');
 ok('归档页还在', existsSync(join(DIST, 'archive', 'index.html')));
