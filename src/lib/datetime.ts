@@ -75,10 +75,10 @@ export function fmtShort(date: Date): string {
   return `${m}/${d} ${hh}:${mm}`;
 }
 
-/** 11-23 20:14 —— 碎片的写法，用横杠跟文章的斜杠区分开 */
+/** 2026/11/23 20:14 —— 全站统一斜杠写法 */
 export function fmtDayTime(date: Date): string {
-  const { m, d, hh, mm } = partsOf(date);
-  return `${m}-${d} ${hh}:${mm}`;
+  const { y, m, d, hh, mm } = partsOf(date);
+  return `${y}/${m}/${d} ${hh}:${mm}`;
 }
 
 /** 2026-11-23T20:14:07+08:00 —— <time datetime> 用，机器可读且不带歧义 */

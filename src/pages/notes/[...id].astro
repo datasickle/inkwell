@@ -37,7 +37,7 @@ const label = site.notesLabel;
 // 碎片没有 title，页面标题从正文第一句取
 const title = noteTitle(note.body, 30);
 const p = partsOf(note.data.date);
-const stamp = `${p.y}-${p.m}-${p.d} ${p.hh}:${p.mm}`;
+const stamp = `${p.y}/${p.m}/${p.d} ${p.hh}:${p.mm}`;
 
 // 分享卡片：和文章页同一套画法，只是标题取正文首句、日期用横杠
 const shot = heroImage(firstLocalImage(note.body));
@@ -56,7 +56,7 @@ const rest = plain.startsWith(headText)
 const shareCard = {
   title,
   summary: rest.length >= 24 ? rest : "",
-  date: `${p.y}-${p.m}-${p.d}`,
+  date: `${p.y}/${p.m}/${p.d}`,
   tags: note.data.tags,
   url: new URL(Astro.url.pathname, Astro.site ?? site.url).href,
   site: site.title,

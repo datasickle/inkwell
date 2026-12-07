@@ -85,7 +85,7 @@ const items = notes.map((note) => {
               >
                 <div class="tl-time">
                   <time datetime={isoZoned(note.data.date)}>
-                    <span>{`${p.y}-${p.m}-${p.d}`}</span>
+                    <span>{`${p.y}/${p.m}/${p.d}`}</span>
                     <span class="tl-clock">{`${p.hh}:${p.mm}`}</span>
                   </time>
                 </div>
@@ -93,7 +93,7 @@ const items = notes.map((note) => {
                 <a
                   class="tl-body"
                   href={`/notes/${note.id}/`}
-                  aria-label={`${label} ${p.m}-${p.d} ${p.hh}:${p.mm}`}
+                  aria-label={`${label} ${p.y}/${p.m}/${p.d} ${p.hh}:${p.mm}`}
                 >
                   {thumb && (
                     <img
