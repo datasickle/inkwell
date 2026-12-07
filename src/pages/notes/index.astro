@@ -15,14 +15,8 @@ const notes = sortNotes(await getCollection("notes", ({ data }) => !data.draft))
 /** 年份：从旧到新的下拉项 */
 const years = [...new Set(notes.map((n) => partsOf(n.data.date).y))].sort();
 
-/** 月份胶囊：只列有内容的月份，新的在前（最多 8 个，够用） */
-const months: { key: string; text: string }[] = [];
-for (const note of notes) {
-  const p = partsOf(note.data.date);
-  const key = `${p.y}-${p.m}`;
-  if (!months.some((m) => m.key === key)) months.push({ key, text: `${Number(p.m)}月` });
-}
-if (months.length > 8) months.length = 8;
+/** 月份：交给日历按钮渲染，这里只要 1–12 的编号 */
+const monthNumbers = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"];
 
 const items = notes.map((note) => {
   const p = partsOf(note.data.date);
@@ -80,11 +74,36 @@ const items = notes.map((note) => {
               <button type="button" class="filter-chip is-active" data-filter-month="all">
                 全部
               </button>
-              {months.map((month) => (
-                <button type="button" class="filter-chip" data-filter-month={month.key}>
-                  {month.text}
+
+              <div class="month-pick">
+                <button
+                  type="button"
+                  class="filter-chip month-btn"
+                  id="month-btn"
+                  aria-haspopup="dialog"
+                  aria-expanded="false"
+                  aria-controls="month-menu"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                    <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
+                    <path d="M3.5 9.5h17M8 3.5v3M16 3.5v3" />
+                  </svg>
+                  <span id="month-label">月份</span>
                 </button>
-              ))}
+                <div class="month-menu" id="month-menu" hidden>
+                  {monthNumbers.map((mm) => (
+                    <button
+                      type="button"
+                      class="month-cell"
+                      data-month-cell={mm}
+                      aria-pressed="false"
+                      disabled
+                    >
+                      {Number(mm)}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
 
             <span class="notes-count" id="notes-count" aria-live="polite">
@@ -156,6 +175,7 @@ const items = notes.map((note) => {
     filters.dataset.bound = "1";
 
     const items = [...document.querySelectorAll<HTMLElement>(".tl-item")];
+    const timeline = document.querySelector<HTMLElement>(".notes-timeline");
     const monthChips = [...document.querySelectorAll<HTMLElement>("[data-filter-month]")];
     const yearBtn = document.querySelector<HTMLButtonElement>("#year-btn");
     const yearMenu = document.querySelector<HTMLUListElement>("#year-menu");
@@ -163,15 +183,43 @@ const items = notes.map((note) => {
     const yearOptions = [...document.querySelectorAll<HTMLElement>("#year-menu [data-year]")];
     const count = document.querySelector<HTMLElement>("#notes-count");
     const empty = document.querySelector<HTMLElement>(".tl-empty");
+    const monthBtn = document.querySelector<HTMLButtonElement>("#month-btn");
+    const monthMenu = document.querySelector<HTMLElement>("#month-menu");
+    const monthLabel = document.querySelector<HTMLElement>("#month-label");
+    const monthCells = [...document.querySelectorAll<HTMLButtonElement>("#month-menu [data-month-cell]")];
+
+    /** `${年}-${月}` → 条数，用来点亮日历格子 */
+    const monthCounts = new Map<string, number>();
+    for (const item of items) {
+      const key = item.dataset.month;
+      if (!key) continue;
+      monthCounts.set(key, (monthCounts.get(key) ?? 0) + 1);
+    }
 
     let year =
       yearOptions.find((option) => option.getAttribute("aria-selected") === "true")?.dataset.year ?? "";
     let month = "all";
+    /** 上一次真正选过的月份：点「全部」之后仍然记住，打开日历时给个虚线框 */
+    let picked: string | null = month !== "all" ? month : null;
 
     const readHash = () => {
       const hit = HASH_RE.exec(location.hash);
       if (!hit) return null;
       return { year: hit[1], month: hit[2] ? `${hit[1]}-${hit[2]}` : "all" };
+    };
+
+    const syncMonthUI = () => {
+      for (const cell of monthCells) {
+        const key = `${year}-${cell.dataset.monthCell}`;
+        const has = (monthCounts.get(key) ?? 0) > 0;
+        cell.disabled = !has;
+        cell.classList.toggle("is-empty", !has);
+        cell.classList.toggle("is-active", has && month === key);
+        cell.classList.toggle("is-last", has && month !== key && picked === key);
+        cell.setAttribute("aria-pressed", String(has && month === key));
+      }
+      if (monthLabel) monthLabel.textContent = month === "all" ? "月份" : `${Number(month.slice(5))}月`;
+      monthBtn?.classList.toggle("is-active", month !== "all");
     };
 
     const apply = () => {
@@ -186,8 +234,14 @@ const items = notes.map((note) => {
       for (const chip of monthChips) {
         chip.classList.toggle("is-active", (chip.dataset.filterMonth ?? "all") === month);
       }
+      syncMonthUI();
       if (count) count.textContent = `共 ${shown} 条`;
       if (empty) empty.hidden = shown > 0;
+      if (timeline && shown > 0) {
+        timeline.classList.remove("is-swapping");
+        void timeline.offsetWidth;
+        timeline.classList.add("is-swapping");
+      }
     };
 
     const syncHash = () => {
@@ -198,13 +252,75 @@ const items = notes.map((note) => {
 
     const setMonth = (next: string, writeHash = true) => {
       month = next;
-      if (next !== "all") year = next.slice(0, 4);
+      if (next !== "all") {
+        year = next.slice(0, 4);
+        picked = next;
+      }
       apply();
       if (writeHash) syncHash();
     };
 
     for (const chip of monthChips) {
       chip.addEventListener("click", () => setMonth(chip.dataset.filterMonth ?? "all"));
+    }
+
+    const closeMonthMenu = () => {
+      if (!monthMenu || monthMenu.hidden) return;
+      monthMenu.hidden = true;
+      monthBtn?.setAttribute("aria-expanded", "false");
+    };
+
+    if (monthBtn && monthMenu) {
+      monthBtn.addEventListener("click", () => {
+        const open = monthMenu.hidden;
+        // 打开日历先回到「全部」：先看全年，再点月份才筛
+        if (open && month !== "all") setMonth("all");
+        monthMenu.hidden = !open;
+        monthBtn.setAttribute("aria-expanded", String(open));
+        if (!open) return;
+        const marked =
+          monthCells.find((cell) => cell.classList.contains("is-active")) ??
+          monthCells.find((cell) => cell.classList.contains("is-last"));
+        const first = monthCells.find((cell) => !cell.disabled);
+        (marked ?? first)?.focus();
+      });
+
+      for (const cell of monthCells) {
+        cell.addEventListener("click", () => {
+          if (cell.disabled) return;
+          setMonth(`${year}-${cell.dataset.monthCell}`);
+          closeMonthMenu();
+          monthBtn.focus();
+        });
+      }
+
+      monthMenu.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          closeMonthMenu();
+          monthBtn.focus();
+          return;
+        }
+        const step =
+          event.key === "ArrowRight" || event.key === "ArrowDown"
+            ? 1
+            : event.key === "ArrowLeft" || event.key === "ArrowUp"
+              ? -1
+              : 0;
+        if (!step) return;
+        event.preventDefault();
+        const enabled = monthCells.filter((cell) => !cell.disabled);
+        const index = enabled.indexOf(document.activeElement as HTMLButtonElement);
+        enabled[(index + step + enabled.length) % enabled.length]?.focus();
+      });
+
+      onDoc("click", (event) => {
+        const target = event.target as HTMLElement | null;
+        if (!target?.closest(".month-pick")) closeMonthMenu();
+      });
+
+      onDoc("keydown", (event) => {
+        if ((event as KeyboardEvent).key === "Escape") closeMonthMenu();
+      });
     }
 
     const syncYearUI = () => {
@@ -305,6 +421,10 @@ const items = notes.map((note) => {
     gap: 0.45rem 0.5rem;
     margin-top: 1.5rem;
     padding-bottom: 0.85rem;
+    /* 入场动画的 transform 会让筛选条自成层叠上下文，
+       不给 z-index 的话，日历弹层会被后面的时间线盖住 */
+    position: relative;
+    z-index: 2;
     border-bottom: 1px solid rgb(0 0 0 / 0.08);
   }
 
@@ -629,6 +749,174 @@ const items = notes.map((note) => {
     .filter-chip,
     .tl-body {
       transition: none;
+    }
+  }
+  /* ---------- 月份日历 ---------- */
+  .month-pick {
+    position: relative;
+    flex: none;
+  }
+
+  .month-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .month-btn svg {
+    width: 13px;
+    height: 13px;
+    opacity: 0.7;
+  }
+
+  .month-btn.is-active {
+    background: rgb(156 74 47 / 0.1);
+    color: #9c4a2f;
+    opacity: 1;
+  }
+
+  .month-btn.is-active svg {
+    opacity: 1;
+  }
+
+  .month-menu {
+    position: absolute;
+    top: calc(100% + 0.45rem);
+    left: 0;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: repeat(4, 2.55rem);
+    gap: 0.3rem;
+    padding: 0.5rem;
+    border: 1px solid rgb(0 0 0 / 0.08);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 10px 28px rgb(0 0 0 / 0.12);
+  }
+
+  .month-menu[hidden] {
+    display: none;
+  }
+
+  .month-cell {
+    height: 2.1rem;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    color: inherit;
+    cursor: pointer;
+    transition:
+      background-color 0.18s ease,
+      color 0.18s ease,
+      border-color 0.18s ease;
+  }
+
+  /* 有碎片的那几个月「亮」起来 */
+  .month-cell:not([disabled]) {
+    background: rgb(156 74 47 / 0.07);
+    color: #9c4a2f;
+  }
+
+  .month-cell:hover:not(:disabled) {
+    background: rgb(156 74 47 / 0.14);
+  }
+
+  .month-cell.is-empty,
+  .month-cell:disabled {
+    background: transparent;
+    opacity: 0.26;
+    cursor: default;
+  }
+
+  .month-cell.is-active {
+    border-color: rgb(156 74 47 / 0.55);
+    background: rgb(156 74 47 / 0.12);
+    color: #9c4a2f;
+    font-weight: 600;
+    opacity: 1;
+  }
+
+  /* 上一次选过的月份：回到「全部」之后仍然给个虚线框，表示「你上次看的是这个」 */
+  .month-cell.is-last {
+    border-style: dashed;
+    border-color: rgb(156 74 47 / 0.4);
+  }
+
+  .month-menu:not([hidden]) {
+    animation: month-menu-in 0.16s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+    transform-origin: top left;
+  }
+
+  @keyframes month-menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  /* 切换筛选时整条时间线轻轻跟上，别硬切 */
+  .notes-timeline.is-swapping {
+    animation: notes-swap 0.26s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+
+  @keyframes notes-swap {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .month-menu:not([hidden]),
+    .notes-timeline.is-swapping {
+      animation: none;
+    }
+  }
+
+  :global(html.dark) .month-btn.is-active {
+    background: rgb(221 150 112 / 0.14);
+    color: #dd9670;
+  }
+
+  :global(html.dark) .month-menu {
+    border-color: rgb(255 255 255 / 0.1);
+    background: #1b1b1b;
+    box-shadow: 0 10px 28px rgb(0 0 0 / 0.55);
+  }
+
+  :global(html.dark) .month-cell {
+    background: rgb(255 255 255 / 0.06);
+  }
+
+  :global(html.dark) .month-cell:not([disabled]) {
+    background: rgb(221 150 112 / 0.12);
+    color: #dd9670;
+  }
+
+  :global(html.dark) .month-cell:hover:not(:disabled) {
+    background: rgb(221 150 112 / 0.2);
+  }
+
+  :global(html.dark) .month-cell.is-active {
+    border-color: rgb(221 150 112 / 0.5);
+    background: rgb(221 150 112 / 0.16);
+    color: #dd9670;
+  }
+
+  @media (max-width: 640px) {
+    .month-menu {
+      left: auto;
+      right: 0;
     }
   }
 </style>

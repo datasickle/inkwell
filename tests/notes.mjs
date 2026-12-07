@@ -30,7 +30,10 @@ const cards = (list.match(/class="tl-item"/g) ?? []).length;
 console.log('\n列表页');
 ok('导航里有碎片入口', list.includes('>碎片<'));
 ok('标题是碎片', list.includes('<h1') && list.includes('碎片'));
-ok('有月份筛选', list.includes('data-filter-month'));
+ok('有「全部」筛选', list.includes('data-filter-month="all"'));
+ok('月份是日历弹层', list.includes('id="month-btn"') && list.includes('id="month-menu"'));
+const monthCells = (list.match(/data-month-cell="/g) ?? []).length;
+ok('日历里有 12 个格子', monthCells === 12);
 ok('年份是自绘下拉', list.includes('id="year-btn"') && list.includes('id="year-menu"') && !list.includes('id="notes-year"'));
 ok('有条数计数', list.includes('notes-count'));
 ok(
