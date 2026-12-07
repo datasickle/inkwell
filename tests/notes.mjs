@@ -31,7 +31,8 @@ console.log('\n列表页');
 ok('导航里有碎片入口', list.includes('>碎片<'));
 ok('标题是碎片', list.includes('<h1') && list.includes('碎片'));
 ok('有月份筛选', list.includes('data-filter-month'));
-ok('右侧有本月足迹', list.includes('本月足迹'));
+ok('年份是真下拉', list.includes('id="notes-year"'));
+ok('有条数计数', list.includes('notes-count'));
 ok(
   '空集合时给的是空状态，不是空墙',
   cards > 0 || list.includes('还没有碎片')
