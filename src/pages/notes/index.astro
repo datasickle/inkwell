@@ -1,9 +1,9 @@
 ---
 import Base from "../../layouts/Base.astro";
-import Container from "../../components/Container.astro";
 import { getCollection } from "astro:content";
-import { yearOf, fmtDayTime, isoZoned } from "../../lib/datetime";
-import { excerptOf } from "../../lib/format";
+import { partsOf, yearOf, isoZoned } from "../../lib/datetime";
+import { excerptOf, firstLocalImage } from "../../lib/format";
+import { heroImage } from "../../lib/images";
 import { sortNotes } from "../../lib/notes";
 import site from "../../../site.json";
 
@@ -11,125 +11,707 @@ const label = site.notesLabel;
 
 const notes = sortNotes(await getCollection("notes", ({ data }) => !data.draft));
 
-// 按年分组，但年与年之间用同一套便签墙，只是插一个年份小标题
-const groups: { year: number; items: typeof notes }[] = [];
+/** 月份筛选：只列有内容的月份，新的在前 */
+const months: { key: string; text: string }[] = [];
 for (const note of notes) {
-  const year = yearOf(note.data.date);
-  const last = groups[groups.length - 1];
-  if (last && last.year === year) last.items.push(note);
-  else groups.push({ year, items: [note] });
+  const p = partsOf(note.data.date);
+  const key = `${p.y}-${p.m}`;
+  if (!months.some((m) => m.key === key)) months.push({ key, text: `${Number(p.m)}月` });
 }
+if (months.length > 7) months.length = 7;
+
+/** 年份下拉：只有一个年份时就当静态标签 */
+const years = [...new Set(notes.map((n) => partsOf(n.data.date).y))];
+
+/** 右侧「本月足迹」：取最新一条所在的月份，按天统计条数 */
+const latest = notes[0];
+const latestParts = latest ? partsOf(latest.data.date) : null;
+const heat = { y: latestParts?.y ?? "", m: latestParts?.m ?? "", days: [] as { d: number; n: number }[], lead: 0 };
+if (latestParts) {
+  const year = Number(latestParts.y);
+  const month = Number(latestParts.m);
+  const total = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const firstDow = new Date(Date.UTC(year, month - 1, 1)).getUTCDay(); // 0=周日
+  heat.lead = (firstDow + 6) % 7; // 周一为第一列
+  const perDay = new Map<number, number>();
+  for (const note of notes) {
+    const p = partsOf(note.data.date);
+    if (p.y === latestParts.y && p.m === latestParts.m) {
+      const d = Number(p.d);
+      perDay.set(d, (perDay.get(d) ?? 0) + 1);
+    }
+  }
+  for (let d = 1; d <= total; d++) heat.days.push({ d, n: perDay.get(d) ?? 0 });
+}
+
+/** 右侧标签云 */
+const tagCount = new Map<string, number>();
+for (const note of notes) {
+  for (const tag of note.data.tags) tagCount.set(tag, (tagCount.get(tag) ?? 0) + 1);
+}
+const tags = [...tagCount.entries()].sort((a, b) => b[1] - a[1]);
+
+const thumbs = notes.map((note) => {
+  const src = firstLocalImage(note.body);
+  return src ? { ...note, thumb: heroImage(src) } : { ...note, thumb: null };
+});
 ---
 
 <Base title={label} description={`${label}：不成篇的那些，随手记在这里。`}>
-  <Container>
-    <div class="space-y-12">
-      <section class="animate space-y-2">
-        <h1 class="text-2xl font-semibold text-black dark:text-white">{label}</h1>
-        <p class="text-sm">不成篇的那些，随手记在这里。</p>
-      </section>
+  <div class="notes-shell">
+    <header class="notes-head">
+      <h1>{label}</h1>
+      <p class="notes-sub"><span class="notes-rule"></span>不成篇的那些，随手记在这里。</p>
+    </header>
 
-      {
-        notes.length === 0 ? (
-          <p class="animate text-sm">还没有{label}。想到什么，随手记一条就行。</p>
-        ) : (
-          groups.map((group) => (
-            <section class="animate space-y-4">
-              <div class="text-xs font-semibold tracking-[0.2em] opacity-50">
-                {group.year}
+    {
+      notes.length === 0 ? (
+        <p class="animate mt-10 text-sm">还没有{label}。想到什么，随手记一条就行。</p>
+      ) : (
+        <div class="notes-layout">
+          <div class="notes-main">
+            <div class="notes-filters">
+              {years.length > 0 && (
+                <span class="filter-year">
+                  {years[0]}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </span>
+              )}
+              <div class="filter-months">
+                <button type="button" class="filter-chip is-active" data-filter-month="all">
+                  全部
+                </button>
+                {months.map((month) => (
+                  <button type="button" class="filter-chip" data-filter-month={month.key}>
+                    {month.text}
+                  </button>
+                ))}
               </div>
-              <div class="notes-wall">
-                {group.items.map((note) => (
-                  <a
-                    href={`/notes/${note.id}/`}
-                    class="note-card"
-                    aria-label={`${fmtDayTime(note.data.date)} 的${label}`}
+            </div>
+
+            <ol class="notes-timeline">
+              {thumbs.map((note) => {
+                const p = partsOf(note.data.date);
+                return (
+                  <li
+                    class="tl-item"
+                    data-month={`${p.y}-${p.m}`}
+                    data-tags={note.data.tags.join(" ")}
                   >
-                    <div class="note-date">
+                    <div class="tl-time">
                       <time datetime={isoZoned(note.data.date)}>
-                        {fmtDayTime(note.data.date)}
+                        <span>{`${p.y}-${p.m}-${p.d}`}</span>
+                        <span class="tl-clock">{`${p.hh}:${p.mm}`}</span>
                       </time>
                     </div>
-                    <p class="note-body">{excerptOf(note.body, 220)}</p>
-                    {note.data.tags.length > 0 && (
-                      <ul class="note-tags tag-row">
-                        {note.data.tags.map((tag) => (
-                          <li class="tag-pill">{tag}</li>
-                        ))}
-                      </ul>
-                    )}
-                  </a>
+                    <div class="tl-rail"><span class="tl-dot" /></div>
+                    <a class="tl-body" href={`/notes/${note.id}/`} aria-label={`${label} ${p.m}-${p.d} ${p.hh}:${p.mm}`}>
+                      {note.thumb && (
+                        <img
+                          class="tl-thumb"
+                          src={note.thumb.src}
+                          srcset={note.thumb.srcSet}
+                          sizes="104px"
+                          width="104"
+                          height="104"
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      )}
+                      <div class="tl-text">
+                        <p>{excerptOf(note.body, 180)}</p>
+                        {note.data.tags.length > 0 && (
+                          <ul class="tag-row tl-tags">
+                            {note.data.tags.map((tag) => (
+                              <li class="tag-pill">{tag}</li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    </a>
+                  </li>
+                );
+              })}
+            </ol>
+            <p class="tl-empty" hidden>这段时间还没有{label}。</p>
+          </div>
+
+          <aside class="notes-side">
+            <section class="side-card">
+              <header class="side-head">
+                <h2>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                    <path d="M4 19V9M10 19V5M16 19v-7M22 19H2" />
+                  </svg>
+                  本月足迹
+                </h2>
+                <span class="side-when">{`${heat.y}年${Number(heat.m)}月`}</span>
+              </header>
+              <div class="heat">
+                <div class="heat-dow">
+                  <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+                </div>
+                <div class="heat-grid">
+                  {Array.from({ length: heat.lead }).map(() => <span class="heat-cell is-empty" />)}
+                  {heat.days.map((day) => (
+                    <span
+                      class={`heat-cell${day.n > 0 ? ` lv-${Math.min(day.n, 3)}` : ""}`}
+                      title={`${heat.m}-${String(day.d).padStart(2, "0")} · ${day.n} 条`}
+                    >
+                      <span class="sr-only">{`${day.d} 日 ${day.n} 条`}</span>
+                    </span>
+                  ))}
+                </div>
+                <div class="heat-legend">
+                  <span>少</span>
+                  <span class="heat-cell" /><span class="heat-cell lv-1" /><span class="heat-cell lv-2" /><span class="heat-cell lv-3" />
+                  <span>多</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="side-card">
+              <header class="side-head">
+                <h2>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                    <path d="M20.6 13.4 12 22l-9-9V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z" />
+                    <circle cx="7.5" cy="7.5" r="1.2" />
+                  </svg>
+                  标签
+                </h2>
+              </header>
+              <div class="side-tags">
+                {tags.map(([tag, n]) => (
+                  <button type="button" class="tag-pill" data-filter-tag={tag}>
+                    {tag}
+                    <span class="tag-count">{n}</span>
+                  </button>
                 ))}
               </div>
             </section>
-          ))
-        )
-      }
-    </div>
-  </Container>
+          </aside>
+        </div>
+      )
+    }
+  </div>
 </Base>
 
-<style>
-  /* 两列便签墙：列内仍是时间序（CSS 多列是自上而下排的），
-     手机上自然退回单列，也就退回了时间线 */
-  .notes-wall {
-    column-count: 1;
-    column-gap: 1.25rem;
+<script>
+  import { onPageLoad } from "../../lib/nav-cleanup";
+
+  function initNotesFilter() {
+    const root = document.querySelector<HTMLElement>(".notes-layout");
+    if (!root || root.dataset.bound === "1") return;
+    root.dataset.bound = "1";
+
+    const items = [...root.querySelectorAll<HTMLElement>(".tl-item")];
+    const monthChips = [...root.querySelectorAll<HTMLElement>("[data-filter-month]")];
+    const tagChips = [...root.querySelectorAll<HTMLElement>("[data-filter-tag]")];
+    const empty = root.querySelector<HTMLElement>(".tl-empty");
+
+    let month = "all";
+    let tag = "";
+
+    const apply = () => {
+      let shown = 0;
+      for (const item of items) {
+        const okMonth = month === "all" || item.dataset.month === month;
+        const okTag = !tag || (item.dataset.tags ?? "").split(" ").includes(tag);
+        const ok = okMonth && okTag;
+        item.hidden = !ok;
+        if (ok) shown += 1;
+      }
+      if (empty) empty.hidden = shown > 0;
+      for (const chip of monthChips) {
+        chip.classList.toggle("is-active", (chip.dataset.filterMonth ?? "all") === month);
+      }
+      for (const chip of tagChips) {
+        chip.classList.toggle("is-active", (chip.dataset.filterTag ?? "") === tag);
+      }
+    };
+
+    for (const chip of monthChips) {
+      chip.addEventListener("click", () => {
+        month = chip.dataset.filterMonth ?? "all";
+        apply();
+      });
+    }
+    for (const chip of tagChips) {
+      chip.addEventListener("click", () => {
+        const next = chip.dataset.filterTag ?? "";
+        tag = tag === next ? "" : next;
+        apply();
+      });
+    }
+    apply();
   }
 
-  @media (min-width: 820px) {
-    .notes-wall {
-      column-count: 2;
+  onPageLoad(initNotesFilter);
+</script>
+
+<style>
+  .notes-shell {
+    width: 100%;
+    max-width: 1080px;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .notes-shell {
+      padding-inline: 1.5rem;
     }
   }
 
-  .note-card {
-    display: block;
-    break-inside: avoid;
-    margin-bottom: 1.25rem;
-    padding: 0.95rem 1.1rem 0.85rem;
-    border: 1px solid rgb(0 0 0 / 0.08);
-    border-radius: 12px;
-    background: #fff;
-    color: inherit;
-    transition:
-      border-color 0.25s ease,
-      transform 0.25s ease;
+  .notes-head {
+    padding: 0.5rem 0 1.75rem;
+    border-bottom: 1px solid rgb(0 0 0 / 0.08);
   }
 
-  .note-card:hover {
-    border-color: rgb(0 0 0 / 0.18);
-  }
-
-  .note-date {
-    font-size: 11.5px;
-    letter-spacing: 0.03em;
-    /* 0.45 在 #fff 上只有 ~4.0:1，小字不过 AA；0.62 约 4.9:1 */
-    opacity: 0.62;
-    margin-bottom: 0.5rem;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .note-body {
+  .notes-head h1 {
     margin: 0;
-    font-size: 14.5px;
-    line-height: 1.72;
+    font-size: 40px;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    font-weight: 700;
   }
 
-  .note-tags {
-    margin: 0.75rem 0 0;
+  .notes-sub {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0.9rem 0 0;
+    font-size: 13.5px;
+    opacity: 0.62;
+  }
+
+  .notes-rule {
+    display: inline-block;
+    width: 2px;
+    height: 1.05em;
+    border-radius: 1px;
+    background: var(--accent, #9c4a2f);
+    opacity: 0.85;
+  }
+
+  .notes-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    padding-top: 1.6rem;
+  }
+
+  @media (min-width: 1024px) {
+    .notes-layout {
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 3.25rem;
+    }
+  }
+
+  /* ---------- 筛选条 ---------- */
+  .notes-filters {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-bottom: 0.9rem;
+    margin-bottom: 0.35rem;
+    border-bottom: 1px solid rgb(0 0 0 / 0.06);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .notes-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-year {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    flex: none;
+    padding: 0.3rem 0.6rem;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    background: rgb(0 0 0 / 0.05);
+  }
+
+  .filter-year svg {
+    width: 12px;
+    height: 12px;
+    opacity: 0.5;
+  }
+
+  .filter-months {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex: none;
+  }
+
+  .filter-chip {
+    flex: none;
+    padding: 0.3rem 0.7rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    color: inherit;
+    opacity: 0.6;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      opacity 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .filter-chip:hover {
+    background: rgb(0 0 0 / 0.045);
+    opacity: 0.9;
+  }
+
+  .filter-chip.is-active {
+    background: var(--ink, #1b1b1b);
+    color: #fafafa;
+    opacity: 1;
+  }
+
+  /* ---------- 时间线 ---------- */
+  .notes-timeline {
+    margin: 0;
     padding: 0;
     list-style: none;
   }
 
-
-
-  :global(html.dark) .note-card {
-    background: rgb(255 255 255 / 0.03);
-    border-color: rgb(255 255 255 / 0.1);
+  .tl-item {
+    display: grid;
+    grid-template-columns: 78px 14px minmax(0, 1fr);
+    align-items: start;
+    padding: 1.15rem 0;
+    border-bottom: 1px solid rgb(0 0 0 / 0.06);
   }
 
-  :global(html.dark) .note-card:hover {
-    border-color: rgb(255 255 255 / 0.22);
+  @media (max-width: 560px) {
+    .tl-item {
+      grid-template-columns: 14px minmax(0, 1fr);
+      padding: 1rem 0;
+    }
+
+    .tl-time {
+      grid-column: 2;
+      order: -1;
+      padding-bottom: 0.35rem;
+    }
+
+    .tl-item .tl-time time {
+      display: flex;
+      flex-direction: row;
+      gap: 0.4rem;
+      align-items: baseline;
+    }
+
+    .tl-clock::before {
+      content: "·";
+      margin-right: 0.4rem;
+      opacity: 0.5;
+    }
+  }
+
+  .tl-time {
+    font-size: 11.5px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.55;
+  }
+
+  .tl-time time {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .tl-rail {
+    position: relative;
+    align-self: stretch;
+    display: flex;
+    justify-content: center;
+  }
+
+  .tl-rail::before {
+    content: "";
+    position: absolute;
+    top: 0.4rem;
+    bottom: -1.15rem;
+    width: 1px;
+    background: rgb(0 0 0 / 0.1);
+  }
+
+  .tl-item:last-child .tl-rail::before {
+    bottom: 0.4rem;
+  }
+
+  .tl-dot {
+    position: relative;
+    z-index: 1;
+    width: 7px;
+    height: 7px;
+    margin-top: 0.35rem;
+    border-radius: 999px;
+    background: var(--accent, #9c4a2f);
+    box-shadow: 0 0 0 3px var(--bg, #fafafa);
+  }
+
+  .tl-body {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .tl-thumb {
+    flex: none;
+    width: 104px;
+    height: 104px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid rgb(0 0 0 / 0.06);
+  }
+
+  .tl-text {
+    min-width: 0;
+  }
+
+  .tl-text p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.72;
+  }
+
+  .tl-tags {
+    margin-top: 0.6rem;
+  }
+
+  .tl-body:hover .tl-text p {
+    text-decoration: underline;
+    text-decoration-color: rgb(0 0 0 / 0.2);
+    text-underline-offset: 3px;
+  }
+
+  .tl-empty {
+    padding: 2rem 0;
+    font-size: 13.5px;
+    opacity: 0.55;
+  }
+
+  /* ---------- 侧栏 ---------- */
+  .notes-side {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .notes-side {
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+      position: sticky;
+      top: 90px;
+      align-self: start;
+    }
+  }
+
+  .side-card {
+    border: 1px solid rgb(0 0 0 / 0.08);
+    border-radius: 12px;
+    background: #fff;
+    padding: 1rem 1.05rem 1.1rem;
+  }
+
+  .side-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .side-head h2 {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  .side-head h2 svg {
+    width: 14px;
+    height: 14px;
+    opacity: 0.55;
+  }
+
+  .side-when {
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.5;
+  }
+
+  .heat-dow {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+    margin-bottom: 5px;
+    font-size: 10px;
+    opacity: 0.45;
+    text-align: center;
+  }
+
+  .heat-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+  }
+
+  .heat-cell {
+    display: block;
+    aspect-ratio: 1 / 1;
+    border-radius: 3px;
+    background: rgb(0 0 0 / 0.045);
+  }
+
+  .heat-cell.is-empty {
+    background: transparent;
+  }
+
+  .heat-cell.lv-1 {
+    background: color-mix(in srgb, var(--accent, #9c4a2f) 26%, transparent);
+  }
+
+  .heat-cell.lv-2 {
+    background: color-mix(in srgb, var(--accent, #9c4a2f) 50%, transparent);
+  }
+
+  .heat-cell.lv-3 {
+    background: color-mix(in srgb, var(--accent, #9c4a2f) 78%, transparent);
+  }
+
+  .heat-legend {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    margin-top: 0.7rem;
+    font-size: 10px;
+    opacity: 0.5;
+  }
+
+  .heat-legend .heat-cell {
+    width: 9px;
+    height: 9px;
+    aspect-ratio: auto;
+  }
+
+  .side-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .side-tags .tag-pill {
+    border: 1px solid rgb(0 0 0 / 0.1);
+    background: transparent;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .side-tags .tag-pill:hover {
+    border-color: rgb(0 0 0 / 0.25);
+    opacity: 1;
+  }
+
+  .side-tags .tag-pill.is-active {
+    background: var(--ink, #1b1b1b);
+    border-color: transparent;
+    color: #fafafa;
+    opacity: 1;
+  }
+
+  .tag-count {
+    margin-left: 0.3rem;
+    font-size: 0.85em;
+    opacity: 0.6;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- 深色 ---------- */
+  :global(html.dark) .notes-head {
+    border-bottom-color: rgb(255 255 255 / 0.1);
+  }
+
+  :global(html.dark) .notes-filters {
+    border-bottom-color: rgb(255 255 255 / 0.08);
+  }
+
+  :global(html.dark) .filter-year {
+    background: rgb(255 255 255 / 0.06);
+  }
+
+  :global(html.dark) .filter-chip:hover {
+    background: rgb(255 255 255 / 0.06);
+  }
+
+  :global(html.dark) .filter-chip.is-active {
+    background: #e9e9e9;
+    color: #161616;
+  }
+
+  :global(html.dark) .tl-item {
+    border-bottom-color: rgb(255 255 255 / 0.07);
+  }
+
+  :global(html.dark) .tl-rail::before {
+    background: rgb(255 255 255 / 0.14);
+  }
+
+  :global(html.dark) .tl-dot {
+    box-shadow: 0 0 0 3px #161616;
+  }
+
+  :global(html.dark) .tl-thumb {
+    border-color: rgb(255 255 255 / 0.08);
+  }
+
+  :global(html.dark) .side-card {
+    background: rgb(255 255 255 / 0.03);
+    border-color: rgb(255 255 255 / 0.09);
+  }
+
+  :global(html.dark) .heat-cell {
+    background: rgb(255 255 255 / 0.07);
+  }
+
+  :global(html.dark) .heat-cell.is-empty {
+    background: transparent;
+  }
+
+  :global(html.dark) .side-tags .tag-pill {
+    border-color: rgb(255 255 255 / 0.15);
+  }
+
+  :global(html.dark) .side-tags .tag-pill.is-active {
+    background: #e9e9e9;
+    color: #161616;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .filter-chip,
+    .tl-body {
+      transition: none;
+    }
   }
 </style>

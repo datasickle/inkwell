@@ -25,11 +25,13 @@ if (!existsSync(join(DIST, 'notes', 'index.html'))) {
 }
 
 const list = readFileSync(join(DIST, 'notes', 'index.html'), 'utf8');
-const cards = (list.match(/class="note-card"/g) ?? []).length;
+const cards = (list.match(/class="tl-item"/g) ?? []).length;
 
 console.log('\n列表页');
 ok('导航里有碎片入口', list.includes('>碎片<'));
 ok('标题是碎片', list.includes('<h1') && list.includes('碎片'));
+ok('有月份筛选', list.includes('data-filter-month'));
+ok('右侧有本月足迹', list.includes('本月足迹'));
 ok(
   '空集合时给的是空状态，不是空墙',
   cards > 0 || list.includes('还没有碎片')
