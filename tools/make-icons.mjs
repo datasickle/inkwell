@@ -39,6 +39,18 @@ for (const [file, size] of jobs) {
   console.log(`${file}  ${size}×${size}${size <= 32 ? "（头部特写）" : ""}`);
 }
 
+// 页头站名前面的小圆标：比 16px 的 favicon 大，取景放宽一点，头发别被圆边切掉
+const MARK = { left: 110, top: 118, width: 420, height: 420 };
+for (const size of [56, 112]) {
+  await sharp(SRC)
+    .extract(MARK)
+    .resize(size, size, { fit: "cover" })
+    .flatten({ background: WHITE })
+    .png({ compressionLevel: 9 })
+    .toFile(`public/images/mark-${size}.png`);
+  console.log(`public/images/mark-${size}.png  ${size}×${size}`);
+}
+
 // maskable：留出安全区，四周补白，免得被 Android 的圆形遮罩切掉脑袋
 const inner = Math.round(512 * 0.78);
 const pad = Math.round((512 - inner) / 2);

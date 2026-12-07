@@ -61,7 +61,9 @@ console.log('\n正文图片');
 const withImage = idx.filter((x) => x.type === 'post' && x.id === '20261125-blog')[0];
 if (withImage) {
   const page = readFileSync(join(DIST, withImage.id, 'index.html'), 'utf8');
-  const imgs = [...page.matchAll(/<img [^>]*>/g)].map((m) => m[0]);
+  // 只看正文：页头的圆形小标也是一张 <img>，不参与首图/懒加载的判断
+  const body = (page.match(/<article[\s\S]*?<\/article>/) || [''])[0] || page;
+  const imgs = [...body.matchAll(/<img [^>]*>/g)].map((m) => m[0]);
   ok('文章页有图片', imgs.length > 0, `实际 ${imgs.length} 张`);
   ok('首图不是 lazy', imgs[0] && !imgs[0].includes('loading="lazy"'));
   ok('首图标了 high 优先级', imgs[0] && imgs[0].includes('fetchpriority="high"'));
