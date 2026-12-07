@@ -14,12 +14,17 @@ function square(size) {
 }
 
 /**
- * 小尺寸（16/32）单独取头部特写：整张图在 16px 下只剩一团白和一粒黑，
- * 裁到眼睛+嘴+腮红才认得出是个脸。大尺寸仍用整张。
+ * 小尺寸（16/32）整只缩进去、四周留一圈白：用户要的是"浏览器页签上也看得见整个 logo"，
+ * 所以不再取头部特写。留白只为避免圆角/裁切切到头顶，比例尽量贴近满幅。
  */
-const FACE = { left: 150, top: 190, width: 340, height: 340 };
-function face(size) {
-  return sharp(SRC).extract(FACE).resize(size, size, { fit: "cover" }).flatten({ background: WHITE }).png({ compressionLevel: 9 });
+function inset(size, ratio) {
+  const inner = Math.max(1, Math.round(size * ratio));
+  const pad = Math.round((size - inner) / 2);
+  return sharp(SRC)
+    .resize(inner, inner, { fit: "cover", position: "centre" })
+    .flatten({ background: WHITE })
+    .extend({ top: pad, bottom: pad, left: pad, right: pad, background: WHITE })
+    .png({ compressionLevel: 9 });
 }
 
 const jobs = [
@@ -34,9 +39,9 @@ const jobs = [
 mkdirSync("public", { recursive: true });
 
 for (const [file, size] of jobs) {
-  const out = size <= 32 ? face(size) : square(size);
+  const out = size <= 16 ? inset(size, 0.9) : size <= 32 ? inset(size, 0.88) : square(size);
   await out.toFile(file);
-  console.log(`${file}  ${size}×${size}${size <= 32 ? "（头部特写）" : ""}`);
+  console.log(`${file}  ${size}×${size}${size <= 32 ? "（整图缩进去）" : ""}`);
 }
 
 // 页头站名前面的小圆标：整只小幽灵缩进圆里（28px 下要能认出脸），四周留白由图片自己带
