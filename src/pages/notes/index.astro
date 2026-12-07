@@ -1,5 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
+import Container from "../../components/Container.astro";
 import { getCollection } from "astro:content";
 import { partsOf, isoZoned } from "../../lib/datetime";
 import { excerptOf, firstLocalImage } from "../../lib/format";
@@ -35,7 +36,7 @@ const items = notes.map((note) => {
 ---
 
 <Base title={label} description={`${label}：不成篇的那些，随手记在这里。`}>
-  <div class="notes-shell">
+  <Container>
     <section class="animate space-y-2">
       <h1 class="text-2xl font-semibold text-black dark:text-white">{label}</h1>
       <p class="text-sm">不成篇的那些，随手记在这里。</p>
@@ -125,7 +126,7 @@ const items = notes.map((note) => {
         </>
       )
     }
-  </div>
+  </Container>
 </Base>
 
 <script>
@@ -134,15 +135,15 @@ const items = notes.map((note) => {
   const HASH_RE = /^#(\d{4})(?:-(\d{2}))?$/;
 
   function initNotesFilter() {
-    const root = document.querySelector<HTMLElement>(".notes-shell");
-    if (!root || root.dataset.bound === "1") return;
-    root.dataset.bound = "1";
+    const filters = document.querySelector<HTMLElement>(".notes-filters");
+    if (!filters || filters.dataset.bound === "1") return;
+    filters.dataset.bound = "1";
 
-    const items = [...root.querySelectorAll<HTMLElement>(".tl-item")];
-    const monthChips = [...root.querySelectorAll<HTMLElement>("[data-filter-month]")];
-    const yearSelect = root.querySelector<HTMLSelectElement>("#notes-year");
-    const count = root.querySelector<HTMLElement>("#notes-count");
-    const empty = root.querySelector<HTMLElement>(".tl-empty");
+    const items = [...document.querySelectorAll<HTMLElement>(".tl-item")];
+    const monthChips = [...document.querySelectorAll<HTMLElement>("[data-filter-month]")];
+    const yearSelect = document.querySelector<HTMLSelectElement>("#notes-year");
+    const count = document.querySelector<HTMLElement>("#notes-count");
+    const empty = document.querySelector<HTMLElement>(".tl-empty");
 
     let year = yearSelect?.value ?? "";
     let month = "all";
@@ -218,18 +219,6 @@ const items = notes.map((note) => {
 </script>
 
 <style>
-  .notes-shell {
-    width: 100%;
-    max-width: 720px;
-    margin-inline: auto;
-    padding-inline: 1.25rem;
-  }
-
-  @media (min-width: 640px) {
-    .notes-shell {
-      padding-inline: 1.5rem;
-    }
-  }
 
   /* ---------- 筛选条 ---------- */
   .notes-filters {
@@ -336,6 +325,10 @@ const items = notes.map((note) => {
     align-items: start;
     padding: 1.15rem 0;
     border-bottom: 1px solid rgb(0 0 0 / 0.06);
+  }
+
+  .tl-item[hidden] {
+    display: none;
   }
 
   .tl-time {
