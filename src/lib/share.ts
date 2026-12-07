@@ -220,7 +220,11 @@ export function setupShare() {
     if (label) label.textContent = "正在生成…";
     itemCard.setAttribute("aria-busy", "true");
     try {
-      const canvas = await createShareCard(data);
+      const canvas = await createShareCard({
+        ...data,
+        // 卡片跟着当前页面配色走：深色页面生成深色卡片
+        theme: document.documentElement.classList.contains("dark") ? "dark" : "light",
+      });
       const blob = await toPngBlob(canvas);
       file = new File([blob], fileName, { type: "image/png" });
 

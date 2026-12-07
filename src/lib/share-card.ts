@@ -8,12 +8,75 @@ import { encode } from "./vendor/uqr.mjs";
 
 const FONT = `"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", system-ui, -apple-system, sans-serif`;
 
-const BG = "#fafafa";
-const INK = "#1b1b1b";
-const MUTED = "#6f6f6f";
-const FAINT = "#9a9a9a";
-const LINE = "#e4e4e4";
-const ACCENT = "#9c4a2f";
+interface Palette {
+  bg: string;
+  ink: string;
+  muted: string;
+  faint: string;
+  line: string;
+  accent: string;
+  plate: string;
+  ring: string;
+  pill: string;
+  qrBg: string;
+  qrInk: string;
+}
+
+const LIGHT: Palette = {
+  bg: "#fafafa",
+  ink: "#1b1b1b",
+  muted: "#6f6f6f",
+  faint: "#9a9a9a",
+  line: "#e4e4e4",
+  accent: "#9c4a2f",
+  plate: "#ffffff",
+  ring: "#e2e2e2",
+  pill: "#d9d9d9",
+  qrBg: "#ffffff",
+  qrInk: "#111111",
+};
+
+// 深色卡片：底色比页面深一档，字色跟着站内 --ink 走，二维码仍保持白底黑码
+const DARK: Palette = {
+  bg: "#161616",
+  ink: "#e9e9e9",
+  muted: "#9a9a9a",
+  faint: "#7a7a7a",
+  line: "#2f2f2f",
+  accent: "#dd9670",
+  plate: "#ffffff",
+  ring: "#3a3a3a",
+  pill: "#3a3a3a",
+  qrBg: "#ffffff",
+  qrInk: "#111111",
+};
+
+let BG = LIGHT.bg;
+let INK = LIGHT.ink;
+let MUTED = LIGHT.muted;
+let FAINT = LIGHT.faint;
+let LINE = LIGHT.line;
+let ACCENT = LIGHT.accent;
+let PLATE = LIGHT.plate;
+let RING = LIGHT.ring;
+let PILL = LIGHT.pill;
+let QR_BG = LIGHT.qrBg;
+let QR_INK = LIGHT.qrInk;
+
+function applyPalette(theme: "light" | "dark" | undefined) {
+  const p = theme === "dark" ? DARK : LIGHT;
+  BG = p.bg;
+  INK = p.ink;
+  MUTED = p.muted;
+  FAINT = p.faint;
+  LINE = p.line;
+  ACCENT = p.accent;
+  PLATE = p.plate;
+  RING = p.ring;
+  PILL = p.pill;
+  QR_BG = p.qrBg;
+  QR_INK = p.qrInk;
+}
 
 export const CARD_WIDTH = 1080;
 export const CARD_HEIGHT = 1350;
@@ -30,6 +93,8 @@ export interface ShareCardData {
   /** 「文章」或「碎片」，画在标题上方的小胶囊里 */
   kind?: string;
   image?: string | null;
+  /** 生成时页面是深色还是浅色，决定卡片配色 */
+  theme?: "light" | "dark";
 }
 
 function roundRect(
@@ -116,7 +181,7 @@ function drawQr(
   size: number
 ) {
   // 白底卡片，让二维码在深色信息流里也能扫
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = QR_BG;
   roundRect(ctx, x, y, size, size, 24);
   ctx.fill();
   ctx.strokeStyle = LINE;
@@ -130,7 +195,7 @@ function drawQr(
   // 取整并向上取一格，避免半像素边导致二维码发虚
   const step = Math.max(1, Math.floor(cell * 2) / 2);
 
-  ctx.fillStyle = "#111111";
+  ctx.fillStyle = QR_INK;
   for (let row = 0; row < qr.size; row += 1) {
     for (let col = 0; col < qr.size; col += 1) {
       if (!qr.data[row][col]) continue;
@@ -160,7 +225,7 @@ function drawContain(
   ctx.save();
   roundRect(ctx, dx, dy, dw, dh, radius);
   ctx.clip();
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = PLATE;
   ctx.fillRect(dx, dy, dw, dh);
   ctx.drawImage(img, dx, dy, dw, dh);
   ctx.restore();
@@ -205,6 +270,7 @@ export async function createShareCard(data: ShareCardData): Promise<HTMLCanvasEl
   if (!ctx) throw new Error("这个浏览器不支持 canvas");
   ctx.scale(dpr, dpr);
   ctx.textBaseline = "top";
+  applyPalette(data.theme);
 
   const PAD = 88;
   const W = CARD_WIDTH;
@@ -226,13 +292,13 @@ export async function createShareCard(data: ShareCardData): Promise<HTMLCanvasEl
     ctx.beginPath();
     ctx.arc(PAD + LOGO / 2, logoY + LOGO / 2, LOGO / 2, 0, Math.PI * 2);
     ctx.clip();
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = PLATE;
     ctx.fillRect(PAD, logoY, LOGO, LOGO);
     ctx.drawImage(logo, PAD, logoY, LOGO, LOGO);
     ctx.restore();
     ctx.beginPath();
     ctx.arc(PAD + LOGO / 2, logoY + LOGO / 2, LOGO / 2 - 0.5, 0, Math.PI * 2);
-    ctx.strokeStyle = "#e2e2e2";
+    ctx.strokeStyle = RING;
     ctx.lineWidth = 1;
     ctx.stroke();
     nameX = PAD + LOGO + 22;
@@ -261,7 +327,7 @@ export async function createShareCard(data: ShareCardData): Promise<HTMLCanvasEl
     const pillHeight = 44;
     const pillTop = 196;
     // 中性描边：和站内标签胶囊同一套语言，不抢标题
-    ctx.strokeStyle = "#d9d9d9";
+    ctx.strokeStyle = PILL;
     ctx.lineWidth = 1;
     roundRect(ctx, PAD, pillTop, pillWidth, pillHeight, 22);
     ctx.stroke();
