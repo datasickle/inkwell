@@ -36,6 +36,36 @@ import site from "../../site.json";
   html.dark .search-hit mark {
     background: rgba(255, 255, 255, 0.24);
   }
+
+  /* 结果类型：小胶囊，文章中性、碎片带一点强调色 */
+  .search-hit .hit-chip {
+    flex: none;
+    padding: 1px 7px;
+    border: 1px solid rgb(0 0 0 / 0.14);
+    border-radius: 999px;
+    font-size: 10.5px;
+    line-height: 16px;
+    letter-spacing: 0.02em;
+    opacity: 0.6;
+    white-space: nowrap;
+  }
+
+  .search-hit .hit-chip-note {
+    border-color: rgb(156 74 47 / 0.3);
+    background: rgb(156 74 47 / 0.06);
+    color: #9c4a2f;
+    opacity: 1;
+  }
+
+  html.dark .search-hit .hit-chip {
+    border-color: rgb(255 255 255 / 0.18);
+  }
+
+  html.dark .search-hit .hit-chip-note {
+    border-color: rgb(221 150 112 / 0.32);
+    background: rgb(221 150 112 / 0.1);
+    color: #dd9670;
+  }
 </style>
 
 <script>
@@ -104,12 +134,15 @@ import site from "../../site.json";
           ? " · " + it.tags.map((t) => esc(t)).join(" / ")
           : "";
         const day = new Date(it.date).toLocaleDateString("zh-CN");
-        // 碎片在结果里标一下，否则一条没有标题的结果看不出是什么
-        const kind = it.type === "note" ? ` · ${esc(notesLabel)}` : "";
+        const isNote = it.type === "note";
+        const chip = isNote ? esc(notesLabel) : "文章";
         return `<a href="${esc(it.href || "/" + it.id + "/")}" class="block space-y-1 rounded-lg border border-black/10 p-4 transition-colors duration-300 hover:bg-black/5 dark:border-white/15 dark:hover:bg-white/5">
-          <div class="font-semibold">${highlight(it.title, terms)}</div>
+          <div class="flex items-baseline gap-2">
+            <span class="hit-chip${isNote ? " hit-chip-note" : ""}">${chip}</span>
+            <span class="font-semibold min-w-0">${highlight(it.title, terms)}</span>
+          </div>
           <div class="text-sm opacity-60">${highlight(snippet(it, terms), terms)}</div>
-          <div class="text-xs opacity-40">${day}${kind}${tags}</div>
+          <div class="text-xs opacity-40">${day}${tags}</div>
         </a>`;
       })
       .join("");
