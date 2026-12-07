@@ -47,7 +47,7 @@ const items = notes.map((note) => {
         <p class="animate mt-8 text-sm">还没有{label}。想到什么，随手记一条就行。</p>
       ) : (
         <>
-          <div class="notes-filters">
+          <div class="notes-filters animate">
             <div class="year-pick">
               <button
                 type="button"
@@ -92,7 +92,7 @@ const items = notes.map((note) => {
             </span>
           </div>
 
-          <ol class="notes-timeline">
+          <ol class="notes-timeline animate">
             {items.map(({ note, p, thumb }) => (
               <li
                 class="tl-item"
