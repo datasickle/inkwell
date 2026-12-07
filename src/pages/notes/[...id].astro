@@ -93,14 +93,13 @@ const shareCard = {
             </span>
           )
         }
-        <div class="note-share">
-          <Share data={shareCard} label={`${label}分享卡片`} />
-        </div>
       </div>
 
       <article class="note-article animate">
         <Content />
       </article>
+
+      <Share data={shareCard} label={`${label}分享卡片`} />
 
       <nav class="note-nav animate">
         <div class="max-w-[45%] space-y-1">
@@ -158,26 +157,7 @@ const shareCard = {
       border-color: rgb(255 255 255 / 0.18);
     }
 
-    /* 分享挪到元信息这一行的右端，正文下面不再跟按钮 */
-    .note-share {
-      margin-left: auto;
-    }
-
-    .note-share > :global(div) {
-      margin-top: 0;
-    }
-
-    .note-share :global(.share-btn) {
-      padding: 4px 9px;
-      font-size: 12px;
-      color: inherit;
-      border-color: rgb(0 0 0 / 0.1);
-      background: transparent;
-    }
-
-    html.dark .note-share :global(.share-btn) {
-      border-color: rgb(255 255 255 / 0.14);
-    }
+    /* 分享按钮保持原样：正文下方独立一块，样式走全局 .share-btn */
 
     .note-article {
       margin-top: 1.75rem;
