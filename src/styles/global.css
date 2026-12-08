@@ -505,6 +505,8 @@ html.share-open body {
 
 .share-modal-panel img {
   display: block;
+  /* 浅色下也给卡片一点浮起来的边，免得太贴背景 */
+  box-shadow: 0 6px 22px rgb(0 0 0 / 0.12);
   width: auto;
   max-width: min(420px, calc(100vw - 80px));
   max-height: calc(100vh - 190px);
@@ -531,8 +533,16 @@ html.share-open body {
   color: rgb(0 0 0 / 0.5);
 }
 
+html.dark .share-modal-panel img {
+  /* 深色卡片和深色弹层靠得很近，加一圈描边和一坨阴影把它托起来 */
+  box-shadow:
+    0 10px 30px rgb(0 0 0 / 0.55),
+    0 0 0 1px rgb(255 255 255 / 0.1);
+}
+
 html.dark .share-modal-panel {
-  background: #1d1d1d;
+  /* 面板要比卡片亮一档，否则深色卡片直接融进弹层背景 */
+  background: #262626;
 }
 
 html.dark .share-modal-hint {

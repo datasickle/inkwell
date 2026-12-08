@@ -20,6 +20,13 @@ interface Palette {
   pill: string;
   qrBg: string;
   qrInk: string;
+  /** 卡片最外圈那道 1px 边：在纯色/深色信息流里把图片和背景分开 */
+  border: string;
+  /** 深色卡片的上下渐变；浅色卡片不用 */
+  gradient: [string, string] | null;
+  /** 类型胶囊的描边与文字；浅色是中性灰，深色用暖色做锚点 */
+  pillLine: string;
+  pillInk: string;
 }
 
 const LIGHT: Palette = {
@@ -34,21 +41,30 @@ const LIGHT: Palette = {
   pill: "#d9d9d9",
   qrBg: "#ffffff",
   qrInk: "#111111",
+  border: "rgba(0, 0, 0, 0.08)",
+  gradient: null,
+  pillLine: "#d9d9d9",
+  pillInk: "#1b1b1b",
 };
 
-// 深色卡片：底色比页面深一档，字色跟着站内 --ink 走，二维码仍保持白底黑码
+// 深色卡片：不跟页面一样黑，也不走冷灰——用一点暖调（偏赭的深棕黑）把卡片
+// 和常见的冷色深色信息流区分开，类型胶囊再用暖色描边当锚点
 const DARK: Palette = {
-  bg: "#161616",
-  ink: "#e9e9e9",
-  muted: "#9a9a9a",
-  faint: "#7a7a7a",
-  line: "#2f2f2f",
-  accent: "#dd9670",
+  bg: "#1e1a17",
+  ink: "#f4efea",
+  muted: "#b0a49b",
+  faint: "#8b8178",
+  line: "#3a332d",
+  accent: "#e39c74",
   plate: "#ffffff",
-  ring: "#3a3a3a",
-  pill: "#3a3a3a",
+  ring: "#453c35",
+  pill: "#414141",
   qrBg: "#ffffff",
   qrInk: "#111111",
+  border: "rgba(255, 255, 255, 0.14)",
+  gradient: ["#262120", "#1a1714"],
+  pillLine: "rgba(227, 156, 116, 0.5)",
+  pillInk: "#e9ad86",
 };
 
 let BG = LIGHT.bg;
@@ -62,6 +78,10 @@ let RING = LIGHT.ring;
 let PILL = LIGHT.pill;
 let QR_BG = LIGHT.qrBg;
 let QR_INK = LIGHT.qrInk;
+let BORDER = LIGHT.border;
+let GRADIENT = LIGHT.gradient;
+let PILL_LINE = LIGHT.pillLine;
+let PILL_INK = LIGHT.pillInk;
 
 function applyPalette(theme: "light" | "dark" | undefined) {
   const p = theme === "dark" ? DARK : LIGHT;
@@ -76,6 +96,10 @@ function applyPalette(theme: "light" | "dark" | undefined) {
   PILL = p.pill;
   QR_BG = p.qrBg;
   QR_INK = p.qrInk;
+  BORDER = p.border;
+  GRADIENT = p.gradient;
+  PILL_LINE = p.pillLine;
+  PILL_INK = p.pillInk;
 }
 
 export const CARD_WIDTH = 1080;
@@ -276,8 +300,15 @@ export async function createShareCard(data: ShareCardData): Promise<HTMLCanvasEl
   const W = CARD_WIDTH;
   const H = CARD_HEIGHT;
 
-  // 背景
-  ctx.fillStyle = BG;
+  // 背景：深色卡片用一层很淡的渐变，避免整块死黑没有层次
+  if (GRADIENT) {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, GRADIENT[0]);
+    g.addColorStop(1, GRADIENT[1]);
+    ctx.fillStyle = g;
+  } else {
+    ctx.fillStyle = BG;
+  }
   ctx.fillRect(0, 0, W, H);
 
   // 页眉：站标 + 站名 + 域名
@@ -326,12 +357,12 @@ export async function createShareCard(data: ShareCardData): Promise<HTMLCanvasEl
     const pillWidth = ctx.measureText(pillText).width + 40;
     const pillHeight = 44;
     const pillTop = 196;
-    // 中性描边：和站内标签胶囊同一套语言，不抢标题
-    ctx.strokeStyle = PILL;
+    // 浅色用中性描边不抢标题；深色用暖色描边+暖色字，给整张卡一个视觉锚点
+    ctx.strokeStyle = PILL_LINE;
     ctx.lineWidth = 1;
     roundRect(ctx, PAD, pillTop, pillWidth, pillHeight, 22);
     ctx.stroke();
-    ctx.fillStyle = INK;
+    ctx.fillStyle = PILL_INK;
     ctx.fillText(pillText, PAD + 20, pillTop + 11);
   } else {
     ctx.fillStyle = ACCENT;
@@ -422,6 +453,11 @@ export async function createShareCard(data: ShareCardData): Promise<HTMLCanvasEl
   ctx.fillStyle = FAINT;
   ctx.font = `400 22px ${FONT}`;
   ctx.fillText(`${data.author} · 内容 CC BY-NC-SA 4.0`, PAD, H - PAD - 76);
+
+  // 最外圈 1px 边：在深色信息流里也能看出「这是一张图」，不是一块背景
+  ctx.strokeStyle = BORDER;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(0.5, 0.5, W - 1, H - 1);
 
   return canvas;
 }
