@@ -8,7 +8,7 @@
 //
 // 退出码：0 = 线上已经是这个提交；1 = 等到超时还不是（或请求失败）。
 
-const ORIGIN = process.env.ORIGIN || "https://datasickle-blog.pages.dev";
+const ORIGIN = process.env.ORIGIN || "https://datasickle.top";
 
 const argv = process.argv.slice(2);
 const expected = (argv.find((a) => !a.startsWith("--") && !/^\d+$/.test(a)) || "").trim();

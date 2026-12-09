@@ -26,7 +26,7 @@ DECOR = "#f0f0f0"
 # 站点信息（与 site.json 保持一致）
 BRAND = "datasickle's blog"
 TAGLINE = "偶尔记点东西。"
-DOMAIN = "datasickle-blog.pages.dev"
+DOMAIN = "datasickle.top"
 
 NORMAL = [
     r"C:\Windows\Fonts\msyh.ttc",
