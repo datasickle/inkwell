@@ -62,32 +62,49 @@ document.addEventListener("visibilitychange", () => {
 // 有预取时换页可能只要 40ms，直接停会闪一下，所以设一个最短显示时间。
 const NAV_RING_MIN_MS = 150;
 let navRingStart = 0;
+let navRingOn = false;
 let navRingTimer: number | undefined;
 
+// ClientRouter 换 <body> 时会把 <html> 上的 class 一起清掉（实测 after-swap 后
+// is-navigating 就没了），所以状态存在变量里，交换完再补一次。
+function paintNavRing(): void {
+  document.documentElement.classList.toggle("is-navigating", navRingOn);
+}
+
 function startNavRing(): void {
-  const root = document.documentElement;
   window.clearTimeout(navRingTimer);
-  root.classList.remove("is-settling");
-  root.classList.add("is-navigating");
+  document.documentElement.classList.remove("is-settling");
+  navRingOn = true;
+  paintNavRing();
   navRingStart = Date.now();
 }
 
 function stopNavRing(): void {
-  const root = document.documentElement;
-  if (!root.classList.contains("is-navigating")) return;
+  if (!navRingOn) return;
   const wait = Math.max(0, NAV_RING_MIN_MS - (Date.now() - navRingStart));
   navRingTimer = window.setTimeout(() => {
     // 先淡出（is-settling 让弧线继续转），200ms 后再摘干净，避免"咔"一下停住
+    const root = document.documentElement;
+    navRingOn = false;
+    paintNavRing();
     root.classList.add("is-settling");
-    root.classList.remove("is-navigating");
-    navRingTimer = window.setTimeout(() => root.classList.remove("is-settling"), 200);
+    navRingTimer = window.setTimeout(() => {
+      root.classList.remove("is-settling");
+    }, 200);
   }, wait);
 }
 
 document.addEventListener("astro:before-preparation", startNavRing);
+// 交换后被清了，补回来（淡出阶段就别补了）
+document.addEventListener("astro:after-swap", () => {
+  if (navRingOn) paintNavRing();
+});
 document.addEventListener("astro:page-load", stopNavRing);
 // 万一换页被打断（下载失败、用户中止），别让环一直转
-window.addEventListener("pagehide", () => document.documentElement.classList.remove("is-navigating", "is-settling"));
+window.addEventListener("pagehide", () => {
+  navRingOn = false;
+  document.documentElement.classList.remove("is-navigating", "is-settling");
+});
 
 // 跟随系统时要响应系统切换；换页后（ClientRouter）也要重新对齐一次
 export function watchTheme(onChange: (mode: ThemeMode) => void): void {
