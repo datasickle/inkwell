@@ -424,8 +424,8 @@ const { readingEnabled = false } = Astro.props;
     // 首屏与换页后把状态对齐（面板是关闭的，只是让下次打开时是对的）
     syncTheme(storedTheme());
     syncRead(readPrefs());
+    // 换页后的主题重设由 theme.ts 在 after-swap 里做（这里只管面板的选中态）
     watchTheme((mode) => {
-      if (mode === "system") applyTheme("system");
       syncTheme(mode);
     });
   }

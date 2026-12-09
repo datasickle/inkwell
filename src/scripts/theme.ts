@@ -114,3 +114,13 @@ export function watchTheme(onChange: (mode: ThemeMode) => void): void {
   });
   document.addEventListener("astro:page-load", () => onChange(storedTheme()));
 }
+
+// ClientRouter 换页会把 <html> 上的 class 和属性一起重置（dark、data-theme-mode
+// 都没了），而服务器渲染出来的 HTML 本身不带主题。所以交换完立刻按存下来的偏好
+// 重设一次——放在 after-swap 里，赶在新内容绘制之前，深色用户才不会被闪一下白。
+function restoreTheme(): void {
+  applyTheme(storedTheme());
+}
+
+document.addEventListener("astro:after-swap", restoreTheme);
+document.addEventListener("astro:page-load", restoreTheme);
