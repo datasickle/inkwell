@@ -43,6 +43,21 @@ export function saveTheme(mode: ThemeMode): void {
   }
 }
 
+// 星期环：周一记 0、周日记 6。
+// Head 里那段内联脚本只在文档真正加载时跑一次，而站内点导航是 ClientRouter
+// 换 <body>，<html> 上的属性会被重置 —— 所以换页后必须再写一遍，否则环就只剩
+// 一圈灰轨道（彗星的渐变挂在 html[data-weekday] 上）。
+export function applyWeekday(now = new Date()): void {
+  document.documentElement.setAttribute("data-weekday", String((now.getDay() + 6) % 7));
+}
+
+applyWeekday();
+document.addEventListener("astro:page-load", () => applyWeekday());
+// 标签页挂一夜再回来时，日期已经变了
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) applyWeekday();
+});
+
 // 跟随系统时要响应系统切换；换页后（ClientRouter）也要重新对齐一次
 export function watchTheme(onChange: (mode: ThemeMode) => void): void {
   const mq = window.matchMedia("(prefers-color-scheme: dark)");
