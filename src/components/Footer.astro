@@ -14,10 +14,10 @@ const yearRange = year > startYear ? `${startYear}-${year}` : String(year);
 
 interface Props {
   // 只在文章页显示阅读偏好：字号行距字体只作用于正文
-  showReadingPrefs?: boolean;
+  readingEnabled?: boolean;
 }
 
-const { showReadingPrefs = true } = Astro.props;
+const { readingEnabled = false } = Astro.props;
 ---
 
 <footer class="animate pb-8 sm:pb-11">
@@ -37,7 +37,7 @@ const { showReadingPrefs = true } = Astro.props;
       <span class="order-1 whitespace-nowrap">&copy; {yearRange} {site.author}</span>
       <span class="hidden opacity-40 sm:order-1 sm:inline" aria-hidden="true">·</span>
       <div class="order-2 flex items-center gap-1 sm:order-3">
-        <Settings showReading={showReadingPrefs} />
+        <Settings readingEnabled={readingEnabled} />
       </div>
       <span class="order-3 flex basis-full items-center justify-center gap-x-2 whitespace-nowrap opacity-90 sm:order-2 sm:mr-auto sm:basis-auto">
         <a href="/license/" class="inline-flex items-center gap-1 underline decoration-black/20 underline-offset-2 hover:decoration-current dark:decoration-white/25">

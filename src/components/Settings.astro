@@ -1,10 +1,10 @@
 ---
 interface Props {
-  // 理论上可以关掉阅读组（正文以外的页面调字号看不出来），默认都开
-  showReading?: boolean;
+  // 字号/行距/字体只作用于文章与碎片的正文：其余页面照常显示，但按钮置灰点不动
+  readingEnabled?: boolean;
 }
 
-const { showReading = true } = Astro.props;
+const { readingEnabled = false } = Astro.props;
 ---
 
 <div class="settings">
@@ -82,35 +82,30 @@ const { showReading = true } = Astro.props;
       </button>
     </div>
 
-    {
-      showReading && (
-        <>
-          <p class="settings-title">阅读</p>
-          <div class="settings-row">
-            <span class="settings-label">字号</span>
-            <div class="settings-opts" data-group="size">
-              <button type="button" data-value="s" aria-pressed="false">小</button>
-              <button type="button" data-value="m" aria-pressed="true">标准</button>
-              <button type="button" data-value="l" aria-pressed="false">大</button>
-            </div>
-          </div>
-          <div class="settings-row">
-            <span class="settings-label">行距</span>
-            <div class="settings-opts" data-group="leading">
-              <button type="button" data-value="normal" aria-pressed="true">标准</button>
-              <button type="button" data-value="loose" aria-pressed="false">宽松</button>
-            </div>
-          </div>
-          <div class="settings-row">
-            <span class="settings-label">字体</span>
-            <div class="settings-opts" data-group="font">
-              <button type="button" data-value="sans" aria-pressed="true">无衬线</button>
-              <button type="button" data-value="serif" aria-pressed="false">衬线</button>
-            </div>
-          </div>
-        </>
-      )
-    }
+    <p class="settings-title">阅读</p>
+    <p class="settings-hint" hidden={readingEnabled}>只在文章与碎片正文生效</p>
+    <div class="settings-row">
+      <span class="settings-label">字号</span>
+      <div class="settings-opts" data-group="size">
+        <button type="button" data-value="s" aria-pressed="false" disabled={!readingEnabled}>小</button>
+        <button type="button" data-value="m" aria-pressed="true" disabled={!readingEnabled}>标准</button>
+        <button type="button" data-value="l" aria-pressed="false" disabled={!readingEnabled}>大</button>
+      </div>
+    </div>
+    <div class="settings-row">
+      <span class="settings-label">行距</span>
+      <div class="settings-opts" data-group="leading">
+        <button type="button" data-value="normal" aria-pressed="true" disabled={!readingEnabled}>标准</button>
+        <button type="button" data-value="loose" aria-pressed="false" disabled={!readingEnabled}>宽松</button>
+      </div>
+    </div>
+    <div class="settings-row">
+      <span class="settings-label">字体</span>
+      <div class="settings-opts" data-group="font">
+        <button type="button" data-value="sans" aria-pressed="true" disabled={!readingEnabled}>无衬线</button>
+        <button type="button" data-value="serif" aria-pressed="false" disabled={!readingEnabled}>衬线</button>
+      </div>
+    </div>
 
     <a class="settings-rss" href="/rss.xml" title="用阅读器订阅更新">
       <svg
@@ -199,6 +194,27 @@ const { showReading = true } = Astro.props;
     display: flex;
     flex: 1;
     gap: 2px;
+  }
+
+  .settings-hint {
+    margin: -0.15rem 0 0.1rem;
+    font-size: 11px;
+    line-height: 1.5;
+    color: rgb(0 0 0 / 0.38);
+  }
+
+  html.dark .settings-hint {
+    color: rgb(255 255 255 / 0.38);
+  }
+
+  /* 非正文页：选项还在，但点不动 */
+  .settings-opts button:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .settings-opts button:disabled:hover {
+    background: transparent;
   }
 
   .settings-opts button {

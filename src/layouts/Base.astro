@@ -15,13 +15,14 @@ interface Props {
   publishedTime?: string;
   updatedTime?: string;
   tags?: string[];
-  // 阅读偏好（字号/行距/字体）默认全站都放出来，个别页面可以关掉
+  // 阅读偏好（字号/行距/字体）只对正文生效：只有文章页和碎片详情页传 true，
+  // 其余页面照常显示这一组，但按钮置灰
   readingPrefs?: boolean;
 }
 
 // readingPrefs 是布局自己的开关，不转交给 Head；
 // 其余字段原样转交：页面只需要关心「这篇是什么」，不关心 meta 怎么拼
-const { readingPrefs = true, ...headProps } = Astro.props;
+const { readingPrefs = false, ...headProps } = Astro.props;
 ---
 
 <!doctype html>
@@ -39,7 +40,7 @@ const { readingPrefs = true, ...headProps } = Astro.props;
     <main>
       <slot />
     </main>
-    <Footer showReadingPrefs={readingPrefs} />
+    <Footer readingEnabled={readingPrefs} />
     <script>
       // 绑定一次即可：文档不卸载，这段脚本也只会跟着首个页面执行
       import { resetOnNavigate } from "../lib/nav-cleanup";
