@@ -1,0 +1,423 @@
+---
+interface Props {
+  // 理论上可以关掉阅读组（正文以外的页面调字号看不出来），默认都开
+  showReading?: boolean;
+}
+
+const { showReading = true } = Astro.props;
+---
+
+<div class="settings">
+  <button
+    id="settings-button"
+    type="button"
+    class="settings-trigger group size-8 flex items-center justify-center rounded-full text-current hover:text-black hover:dark:text-white transition-colors duration-300 ease-in-out"
+    aria-label="阅读与外观设置"
+    aria-controls="settings-panel"
+    aria-expanded="false"
+    title="阅读与外观设置"
+  >
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="3"></circle>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+    </svg>
+  </button>
+
+  <div id="settings-panel" class="settings-panel" role="dialog" aria-label="阅读与外观设置" hidden>
+    <p class="settings-title">外观</p>
+    <div class="settings-opts" data-group="theme">
+      <button type="button" data-theme="light" aria-label="浅色" title="浅色" aria-pressed="false">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+        </svg>
+      </button>
+      <button type="button" data-theme="dark" aria-label="深色" title="深色" aria-pressed="false">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path>
+        </svg>
+      </button>
+      <button type="button" data-theme="system" aria-label="跟随系统" title="跟随系统" aria-pressed="true">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <rect x="2.5" y="4" width="19" height="12.5" rx="2"></rect>
+          <path d="M9 20.5h6M12 16.5v4"></path>
+        </svg>
+      </button>
+    </div>
+
+    {
+      showReading && (
+        <>
+          <p class="settings-title">阅读</p>
+          <div class="settings-row">
+            <span class="settings-label">字号</span>
+            <div class="settings-opts" data-group="size">
+              <button type="button" data-value="s" aria-pressed="false">小</button>
+              <button type="button" data-value="m" aria-pressed="true">标准</button>
+              <button type="button" data-value="l" aria-pressed="false">大</button>
+            </div>
+          </div>
+          <div class="settings-row">
+            <span class="settings-label">行距</span>
+            <div class="settings-opts" data-group="leading">
+              <button type="button" data-value="normal" aria-pressed="true">标准</button>
+              <button type="button" data-value="loose" aria-pressed="false">宽松</button>
+            </div>
+          </div>
+          <div class="settings-row">
+            <span class="settings-label">字体</span>
+            <div class="settings-opts" data-group="font">
+              <button type="button" data-value="sans" aria-pressed="true">无衬线</button>
+              <button type="button" data-value="serif" aria-pressed="false">衬线</button>
+            </div>
+          </div>
+        </>
+      )
+    }
+
+    <a class="settings-rss" href="/rss.xml" title="用阅读器订阅更新">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M4 11a9 9 0 0 1 9 9"></path>
+        <path d="M4 4a16 16 0 0 1 16 16"></path>
+        <circle cx="5" cy="19" r="1"></circle>
+      </svg>
+      <span>RSS 订阅</span>
+    </a>
+  </div>
+</div>
+
+<style>
+  .settings {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .settings-panel {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 0.6rem);
+    z-index: 30;
+    width: 15.5rem;
+    padding: 0.75rem;
+    border: 1px solid rgb(0 0 0 / 0.08);
+    border-radius: 0.75rem;
+    background: #fff;
+    box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.28);
+    text-align: left;
+    animation: settings-in 0.14s ease-out;
+  }
+
+  html.dark .settings-panel {
+    border-color: rgb(255 255 255 / 0.1);
+    background: #1d1d1d;
+    box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.7);
+  }
+
+  .settings-title {
+    margin: 0 0 0.35rem;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: rgb(0 0 0 / 0.45);
+  }
+
+  html.dark .settings-title {
+    color: rgb(255 255 255 / 0.45);
+  }
+
+  .settings-title:not(:first-child) {
+    margin-top: 0.85rem;
+  }
+
+  .settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 0.3rem;
+  }
+
+  .settings-label {
+    flex: none;
+    font-size: 12px;
+    color: rgb(0 0 0 / 0.55);
+  }
+
+  html.dark .settings-label {
+    color: rgb(255 255 255 / 0.55);
+  }
+
+  .settings-opts {
+    display: flex;
+    flex: 1;
+    gap: 2px;
+  }
+
+  .settings-opts button {
+    flex: 1;
+    padding: 0.28rem 0.15rem;
+    border: 1px solid transparent;
+    border-radius: 0.4rem;
+    font-size: 12px;
+    line-height: 1.4;
+    color: rgb(0 0 0 / 0.62);
+    white-space: nowrap;
+  }
+
+  /* 外观三选是纯图标：居中、等宽、比文字选项略高一点才好点 */
+  .settings-opts[data-group="theme"] button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.32rem 0;
+  }
+
+  .settings-opts[data-group="theme"] button svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  html.dark .settings-opts button {
+    color: rgb(255 255 255 / 0.62);
+  }
+
+  .settings-opts button:hover {
+    background: rgb(0 0 0 / 0.04);
+  }
+
+  html.dark .settings-opts button:hover {
+    background: rgb(255 255 255 / 0.06);
+  }
+
+  .settings-opts button[aria-pressed="true"] {
+    border-color: rgb(156 74 47 / 0.28);
+    background: rgb(156 74 47 / 0.08);
+    color: #8f4329;
+  }
+
+  html.dark .settings-opts button[aria-pressed="true"] {
+    border-color: rgb(221 150 112 / 0.35);
+    background: rgb(221 150 112 / 0.12);
+    color: #e6a982;
+  }
+
+  .settings-rss {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.85rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid rgb(0 0 0 / 0.06);
+    font-size: 12.5px;
+    color: rgb(0 0 0 / 0.62);
+  }
+
+  html.dark .settings-rss {
+    border-top-color: rgb(255 255 255 / 0.08);
+    color: rgb(255 255 255 / 0.62);
+  }
+
+  .settings-rss:hover {
+    color: rgb(0 0 0 / 0.88);
+  }
+
+  html.dark .settings-rss:hover {
+    color: rgb(255 255 255 / 0.9);
+  }
+
+  @keyframes settings-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .settings-panel {
+      position: fixed;
+      left: 0.75rem;
+      right: 0.75rem;
+      bottom: 4.5rem;
+      width: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .settings-panel {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  import { applyTheme, saveTheme, storedTheme, watchTheme, type ThemeMode } from "../scripts/theme";
+
+  const READ_KEY = "reading";
+  const DEFAULTS = { size: "m", leading: "normal", font: "sans" } as const;
+  type ReadKey = keyof typeof DEFAULTS;
+
+  function readPrefs(): Record<ReadKey, string> {
+    try {
+      const saved = JSON.parse(localStorage.getItem(READ_KEY) || "{}");
+      return { ...DEFAULTS, ...saved };
+    } catch {
+      return { ...DEFAULTS };
+    }
+  }
+
+  function applyRead(prefs: Record<ReadKey, string>): void {
+    const root = document.documentElement;
+    for (const key of Object.keys(DEFAULTS) as ReadKey[]) {
+      root.setAttribute(`data-read-${key}`, prefs[key]);
+    }
+  }
+
+  function bind(): void {
+    const button = document.getElementById("settings-button");
+    const panel = document.getElementById("settings-panel");
+    if (!button || !panel || button.dataset.bound === "1") return;
+    button.dataset.bound = "1";
+
+    const themeButtons = Array.from(panel.querySelectorAll<HTMLButtonElement>('[data-group="theme"] button'));
+    const readButtons = Array.from(panel.querySelectorAll<HTMLButtonElement>(".settings-opts button[data-value]"));
+
+    const syncTheme = (mode: ThemeMode) => {
+      themeButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.theme === mode)));
+    };
+    const syncRead = (prefs: Record<ReadKey, string>) => {
+      readButtons.forEach((b) => {
+        const group = b.closest("[data-group]") as HTMLElement | null;
+        const key = group?.dataset.group as ReadKey | undefined;
+        if (!key) return;
+        b.setAttribute("aria-pressed", String(b.dataset.value === prefs[key]));
+      });
+    };
+
+    const open = () => {
+      panel.hidden = false;
+      button.setAttribute("aria-expanded", "true");
+      syncTheme(storedTheme());
+      syncRead(readPrefs());
+    };
+    const close = () => {
+      panel.hidden = true;
+      button.setAttribute("aria-expanded", "false");
+    };
+
+    button.addEventListener("click", (event) => {
+      event.stopPropagation();
+      if (panel.hidden) open();
+      else close();
+    });
+
+    panel.addEventListener("click", (event) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest(".settings-rss")) return;
+
+      const themeButton = target?.closest<HTMLButtonElement>("[data-group='theme'] button");
+      if (themeButton) {
+        const mode = themeButton.dataset.theme as ThemeMode;
+        saveTheme(mode);
+        applyTheme(mode);
+        syncTheme(mode);
+        return;
+      }
+
+      const readButton = target?.closest<HTMLButtonElement>(".settings-opts button[data-value]");
+      if (readButton) {
+        const group = readButton.closest("[data-group]") as HTMLElement | null;
+        const key = group?.dataset.group as ReadKey | undefined;
+        if (!key) return;
+        const prefs = { ...readPrefs(), [key]: readButton.dataset.value ?? DEFAULTS[key] };
+        try {
+          localStorage.setItem(READ_KEY, JSON.stringify(prefs));
+        } catch {
+          /* 存不下就只在本次会话生效 */
+        }
+        applyRead(prefs);
+        syncRead(prefs);
+      }
+    });
+
+    document.addEventListener("click", (event) => {
+      if (panel.hidden) return;
+      const target = event.target as Node | null;
+      if (target && (panel.contains(target) || button.contains(target))) return;
+      close();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !panel.hidden) {
+        close();
+        button.focus();
+      }
+    });
+
+    // 首屏与换页后把状态对齐（面板是关闭的，只是让下次打开时是对的）
+    syncTheme(storedTheme());
+    syncRead(readPrefs());
+    watchTheme((mode) => {
+      if (mode === "system") applyTheme("system");
+      syncTheme(mode);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bind);
+  } else {
+    bind();
+  }
+  document.addEventListener("astro:page-load", bind);
+</script>

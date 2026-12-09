@@ -15,13 +15,13 @@ interface Props {
   publishedTime?: string;
   updatedTime?: string;
   tags?: string[];
-  // 阅读偏好（字号/行距/字体）只影响正文，所以只在文章页放出入口
+  // 阅读偏好（字号/行距/字体）默认全站都放出来，个别页面可以关掉
   readingPrefs?: boolean;
 }
 
 // readingPrefs 是布局自己的开关，不转交给 Head；
 // 其余字段原样转交：页面只需要关心「这篇是什么」，不关心 meta 怎么拼
-const { readingPrefs = false, ...headProps } = Astro.props;
+const { readingPrefs = true, ...headProps } = Astro.props;
 ---
 
 <!doctype html>

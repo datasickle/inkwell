@@ -130,78 +130,28 @@ const jsonLdText = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
 }
 
 <script type="application/ld+json" is:inline set:html={jsonLdText} />
-
 <!--
-  主题切换。内联在 head 里，是为了在首次绘制之前就把 dark 类加上，
-  否则深色模式用户每次打开都会看到一瞬白屏。逻辑本身照搬 Astro Nano。
+  只在首帧前把状态写到 <html> 上：
+  - 主题：避免深色用户每次打开都先闪一下白屏（运行时的切换在 Settings 组件里）
+  - 阅读偏好：避免设过大字号的人先看到默认字号再跳一下
+  其余交互（设置面板、回到顶部）都在各自的组件脚本里。
 -->
 <script is:inline>
   (function () {
-    var KEY = "theme";
-    // 两个按钮：浅色/深色合成一个（点一下翻转），「跟随系统」单独一个
-    var MODES = ["light", "dark", "system"];
+    var root = document.documentElement;
 
-    function prefersDark() {
-      return window.matchMedia("(prefers-color-scheme: dark)").matches;
-    }
+    var mode = "system";
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved === "light" || saved === "dark" || saved === "system") mode = saved;
+    } catch (e) {}
 
-    function resolveDark(mode) {
-      return mode === "system" ? prefersDark() : mode === "dark";
-    }
+    var dark =
+      mode === "dark" ||
+      (mode === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    root.classList.toggle("dark", dark);
+    root.setAttribute("data-theme-mode", mode);
 
-    function apply(mode) {
-      var root = document.documentElement;
-      var dark = resolveDark(mode);
-
-      // 切换瞬间临时禁用所有过渡，否则整页元素会一起做颜色动画，很脏
-      var css = document.createElement("style");
-      css.textContent = "*,*::before,*::after{transition:none !important}";
-      document.head.appendChild(css);
-
-      root.classList.toggle("dark", dark);
-      root.setAttribute("data-theme-mode", mode);
-
-      // 读一次样式强制回流，再移除，改动才会立刻生效
-      void window.getComputedStyle(css).opacity;
-      document.head.removeChild(css);
-
-      var toggle = document.getElementById("theme-toggle");
-      if (toggle) {
-        toggle.setAttribute("title", "切到" + (dark ? "浅色" : "深色"));
-        toggle.setAttribute("aria-label", "切换到" + (dark ? "浅色" : "深色") + "主题");
-      }
-
-      var system = document.getElementById("theme-system-button");
-      if (system) {
-        var on = mode === "system";
-        system.setAttribute("aria-pressed", on ? "true" : "false");
-        system.setAttribute("title", on ? "跟随系统（当前）" : "跟随系统，点击切换");
-      }
-    }
-
-    function storedMode() {
-      var v = null;
-      try {
-        v = localStorage.getItem(KEY);
-      } catch (e) {}
-      return MODES.indexOf(v) >= 0 ? v : "system";
-    }
-
-    function save(value) {
-      try {
-        localStorage.setItem(KEY, value);
-      } catch (e) {}
-    }
-
-    function onScroll() {
-      document.documentElement.classList.toggle("scrolled", window.scrollY > 0);
-    }
-
-    // 先上色，后绑定
-    apply(storedMode());
-
-    // 阅读偏好（字号 / 行距 / 字体）：同样在绘制前落到 <html> 上，
-    // 否则设过「大字号」的人打开每一页都会先看到默认字号再跳一下。
     (function () {
       var defaults = { size: "m", leading: "normal", font: "sans" };
       var keys = ["size", "leading", "font"];
@@ -209,58 +159,30 @@ const jsonLdText = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
       try {
         saved = JSON.parse(localStorage.getItem("reading") || "{}") || {};
       } catch (e) {}
-      var target = document.documentElement;
       for (var i = 0; i < keys.length; i++) {
         var key = keys[i];
         var value = typeof saved[key] === "string" ? saved[key] : defaults[key];
-        target.setAttribute("data-read-" + key, value);
+        root.setAttribute("data-read-" + key, value);
       }
     })();
 
-    // ClientRouter 换页时只换 <body>，文档不卸载：
-    // 按钮会被换成新的，所以用事件委托，等按钮出现就好，不必逐个重新绑；
-    // 这段内联脚本本身只会执行一次。
+    function onScroll() {
+      root.classList.toggle("scrolled", window.scrollY > 0);
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+
     document.addEventListener("click", function (event) {
       var target = event.target;
       if (!target || !target.closest) return;
-
-      if (target.closest("#theme-toggle")) {
-        // 从「跟随系统」直接点，就切到当前外观的反面
-        var next = document.documentElement.classList.contains("dark") ? "light" : "dark";
-        save(next);
-        apply(next);
-        return;
-      }
-
-      if (target.closest("#theme-system-button")) {
-        save("system");
-        apply("system");
-        return;
-      }
-
       if (target.closest("#back-to-top")) {
         event.preventDefault();
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
     });
 
-    var mq = window.matchMedia("(prefers-color-scheme: dark)");
-    if (mq.addEventListener) {
-      mq.addEventListener("change", function () {
-        if (storedMode() === "system") apply("system");
-      });
-    }
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-
-    // 每次导航后按钮是全新的 DOM：把文案、aria、滚动状态补一遍
     function refresh() {
-      // 首屏执行时 <body> 可能还没解析完，按钮不存在，等换页后
-      // 或 DOMContentLoaded 再补一次即可
-      apply(document.documentElement.getAttribute("data-theme-mode") || storedMode());
       onScroll();
     }
-
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", refresh);
     } else {
