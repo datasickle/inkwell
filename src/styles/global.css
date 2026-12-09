@@ -1192,10 +1192,11 @@ article .katex-display > .katex {
 }
 
 /*
- * 星期环：头像外面一圈七段色环，赤橙黄绿青蓝紫对应周一→周日，
- * 今天那一段加粗、其余变淡。
- * 颜色由 JS 写到 <html data-weekday="0..6"> 上（0 = 周一），
- * 见 Head.astro 里首帧前那段脚本；没 JS 时默认显示周一。
+ * 星期环：头像外面一圈彗星。
+ * 头部（今天走完的位置）最亮也最粗，尾巴顺着这一周已经走过的部分递减到透明，
+ * 还没到的日子只留一圈很淡的轨道，不再是七段彩色块。
+ * 颜色跟着 `<html data-weekday="0..6">`（0 = 周一），由 Head.astro 在首帧前写入；
+ * 下面这七条梯度是 tools/gen-week-ring.mjs 生成的，手改会被覆盖。
  */
 html {
   --wd-i: 0;
@@ -1233,55 +1234,124 @@ html.dark .week-ring-face {
   box-shadow: 0 0 0 1px #161616;
 }
 
-/* 底环：七段常色，段与段之间留一点缝 */
+/* 轨道：还没走到的部分，只有一点点存在感 */
 .week-ring {
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.1px), #000 calc(100% - 1.9px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 2.1px), #000 calc(100% - 1.9px));
+  background: rgb(0 0 0 / 0.07);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.8px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.8px));
 }
 
-html[data-weekday="0"] .week-ring {
-  /* 周一 */
-  background: conic-gradient(from 0deg, transparent 0deg 1.6deg, transparent 49.83deg 53.03deg, rgb(224 129 43 / 0.3) 53.03deg 101.26deg, transparent 101.26deg 104.46deg, rgb(211 167 44 / 0.3) 104.46deg 152.69deg, transparent 152.69deg 155.89deg, rgb(61 139 82 / 0.3) 155.89deg 204.11deg, transparent 204.11deg 207.31deg, rgb(47 138 146 / 0.3) 207.31deg 255.54deg, transparent 255.54deg 258.74deg, rgb(59 111 196 / 0.3) 258.74deg 306.97deg, transparent 306.97deg 310.17deg, rgb(122 82 179 / 0.3) 310.17deg 358.4deg, transparent 358.4deg 360deg);
+html.dark .week-ring {
+  background: rgb(255 255 255 / 0.11);
 }
 
-html[data-weekday="1"] .week-ring {
-  /* 周二 */
-  background: conic-gradient(from 0deg, transparent 0deg 1.6deg, rgb(209 69 59 / 0.9) 1.6deg 49.83deg, transparent 49.83deg 53.03deg, transparent 101.26deg 104.46deg, rgb(211 167 44 / 0.3) 104.46deg 152.69deg, transparent 152.69deg 155.89deg, rgb(61 139 82 / 0.3) 155.89deg 204.11deg, transparent 204.11deg 207.31deg, rgb(47 138 146 / 0.3) 207.31deg 255.54deg, transparent 255.54deg 258.74deg, rgb(59 111 196 / 0.3) 258.74deg 306.97deg, transparent 306.97deg 310.17deg, rgb(122 82 179 / 0.3) 310.17deg 358.4deg, transparent 358.4deg 360deg);
-}
-
-html[data-weekday="2"] .week-ring {
-  /* 周三 */
-  background: conic-gradient(from 0deg, transparent 0deg 1.6deg, rgb(209 69 59 / 0.9) 1.6deg 49.83deg, transparent 49.83deg 53.03deg, rgb(224 129 43 / 0.9) 53.03deg 101.26deg, transparent 101.26deg 104.46deg, transparent 152.69deg 155.89deg, rgb(61 139 82 / 0.3) 155.89deg 204.11deg, transparent 204.11deg 207.31deg, rgb(47 138 146 / 0.3) 207.31deg 255.54deg, transparent 255.54deg 258.74deg, rgb(59 111 196 / 0.3) 258.74deg 306.97deg, transparent 306.97deg 310.17deg, rgb(122 82 179 / 0.3) 310.17deg 358.4deg, transparent 358.4deg 360deg);
-}
-
-html[data-weekday="3"] .week-ring {
-  /* 周四 */
-  background: conic-gradient(from 0deg, transparent 0deg 1.6deg, rgb(209 69 59 / 0.9) 1.6deg 49.83deg, transparent 49.83deg 53.03deg, rgb(224 129 43 / 0.9) 53.03deg 101.26deg, transparent 101.26deg 104.46deg, rgb(211 167 44 / 0.9) 104.46deg 152.69deg, transparent 152.69deg 155.89deg, transparent 204.11deg 207.31deg, rgb(47 138 146 / 0.3) 207.31deg 255.54deg, transparent 255.54deg 258.74deg, rgb(59 111 196 / 0.3) 258.74deg 306.97deg, transparent 306.97deg 310.17deg, rgb(122 82 179 / 0.3) 310.17deg 358.4deg, transparent 358.4deg 360deg);
-}
-
-html[data-weekday="4"] .week-ring {
-  /* 周五 */
-  background: conic-gradient(from 0deg, transparent 0deg 1.6deg, rgb(209 69 59 / 0.9) 1.6deg 49.83deg, transparent 49.83deg 53.03deg, rgb(224 129 43 / 0.9) 53.03deg 101.26deg, transparent 101.26deg 104.46deg, rgb(211 167 44 / 0.9) 104.46deg 152.69deg, transparent 152.69deg 155.89deg, rgb(61 139 82 / 0.9) 155.89deg 204.11deg, transparent 204.11deg 207.31deg, transparent 255.54deg 258.74deg, rgb(59 111 196 / 0.3) 258.74deg 306.97deg, transparent 306.97deg 310.17deg, rgb(122 82 179 / 0.3) 310.17deg 358.4deg, transparent 358.4deg 360deg);
-}
-
-html[data-weekday="5"] .week-ring {
-  /* 周六 */
-  background: conic-gradient(from 0deg, transparent 0deg 1.6deg, rgb(209 69 59 / 0.9) 1.6deg 49.83deg, transparent 49.83deg 53.03deg, rgb(224 129 43 / 0.9) 53.03deg 101.26deg, transparent 101.26deg 104.46deg, rgb(211 167 44 / 0.9) 104.46deg 152.69deg, transparent 152.69deg 155.89deg, rgb(61 139 82 / 0.9) 155.89deg 204.11deg, transparent 204.11deg 207.31deg, rgb(47 138 146 / 0.9) 207.31deg 255.54deg, transparent 255.54deg 258.74deg, transparent 306.97deg 310.17deg, rgb(122 82 179 / 0.3) 310.17deg 358.4deg, transparent 358.4deg 360deg);
-}
-
-html[data-weekday="6"] .week-ring {
-  /* 周日 */
-  background: conic-gradient(from 0deg, transparent 0deg 1.6deg, rgb(209 69 59 / 0.9) 1.6deg 49.83deg, transparent 49.83deg 53.03deg, rgb(224 129 43 / 0.9) 53.03deg 101.26deg, transparent 101.26deg 104.46deg, rgb(211 167 44 / 0.9) 104.46deg 152.69deg, transparent 152.69deg 155.89deg, rgb(61 139 82 / 0.9) 155.89deg 204.11deg, transparent 204.11deg 207.31deg, rgb(47 138 146 / 0.9) 207.31deg 255.54deg, transparent 255.54deg 258.74deg, rgb(59 111 196 / 0.9) 258.74deg 306.97deg, transparent 306.97deg 310.17deg, transparent 358.4deg 360deg);
-}
-
-/* 今天那一段：只画当前那 1/7，更粗也最实，压过底环 */
+/* 彗星本体：从周一 0 度开始，到今天末端的头部到最亮，然后立刻断掉 */
 .week-ring-today {
-  background: conic-gradient(
-    from calc(var(--wd-i) * 51.4286deg),
-    var(--wd-color) 0deg 47.2deg,
-    transparent 47.2deg 360deg
-  );
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.8px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.8px));
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3.2px), #000 calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3.2px), #000 calc(100% - 3px));
 }
 
+html[data-weekday="0"] .week-ring-today {
+  /* 周一 */
+  background: conic-gradient(
+    from 0deg,
+    rgb(209 69 59 / 0) 0deg,
+    rgb(209 69 59 / 0.3) 25.71deg,
+    rgb(209 69 59 / 0.65) 41.14deg,
+    rgb(209 69 59 / 0.92) 39.63deg,
+    rgb(209 69 59 / 1) 42.63deg,
+    rgb(209 69 59 / 1) 50.63deg,
+    rgb(209 69 59 / 0) 51.13deg,
+    transparent 51.13deg 360deg
+  );
+}
+
+html[data-weekday="1"] .week-ring-today {
+  /* 周二 */
+  background: conic-gradient(
+    from 0deg,
+    rgb(224 129 43 / 0) 0deg,
+    rgb(224 129 43 / 0.3) 51.43deg,
+    rgb(224 129 43 / 0.65) 82.29deg,
+    rgb(224 129 43 / 0.92) 91.06deg,
+    rgb(224 129 43 / 1) 94.06deg,
+    rgb(224 129 43 / 1) 102.06deg,
+    rgb(224 129 43 / 0) 102.56deg,
+    transparent 102.56deg 360deg
+  );
+}
+
+html[data-weekday="2"] .week-ring-today {
+  /* 周三 */
+  background: conic-gradient(
+    from 0deg,
+    rgb(211 167 44 / 0) 0deg,
+    rgb(211 167 44 / 0.3) 77.14deg,
+    rgb(211 167 44 / 0.65) 123.43deg,
+    rgb(211 167 44 / 0.92) 142.49deg,
+    rgb(211 167 44 / 1) 145.49deg,
+    rgb(211 167 44 / 1) 153.49deg,
+    rgb(211 167 44 / 0) 153.99deg,
+    transparent 153.99deg 360deg
+  );
+}
+
+html[data-weekday="3"] .week-ring-today {
+  /* 周四 */
+  background: conic-gradient(
+    from 0deg,
+    rgb(61 139 82 / 0) 0deg,
+    rgb(61 139 82 / 0.3) 102.86deg,
+    rgb(61 139 82 / 0.65) 164.57deg,
+    rgb(61 139 82 / 0.92) 193.91deg,
+    rgb(61 139 82 / 1) 196.91deg,
+    rgb(61 139 82 / 1) 204.91deg,
+    rgb(61 139 82 / 0) 205.41deg,
+    transparent 205.41deg 360deg
+  );
+}
+
+html[data-weekday="4"] .week-ring-today {
+  /* 周五 */
+  background: conic-gradient(
+    from 0deg,
+    rgb(47 138 146 / 0) 0deg,
+    rgb(47 138 146 / 0.3) 128.57deg,
+    rgb(47 138 146 / 0.65) 205.71deg,
+    rgb(47 138 146 / 0.92) 245.34deg,
+    rgb(47 138 146 / 1) 248.34deg,
+    rgb(47 138 146 / 1) 256.34deg,
+    rgb(47 138 146 / 0) 256.84deg,
+    transparent 256.84deg 360deg
+  );
+}
+
+html[data-weekday="5"] .week-ring-today {
+  /* 周六 */
+  background: conic-gradient(
+    from 0deg,
+    rgb(59 111 196 / 0) 0deg,
+    rgb(59 111 196 / 0.3) 154.29deg,
+    rgb(59 111 196 / 0.65) 246.86deg,
+    rgb(59 111 196 / 0.92) 296.77deg,
+    rgb(59 111 196 / 1) 299.77deg,
+    rgb(59 111 196 / 1) 307.77deg,
+    rgb(59 111 196 / 0) 308.27deg,
+    transparent 308.27deg 360deg
+  );
+}
+
+html[data-weekday="6"] .week-ring-today {
+  /* 周日 */
+  background: conic-gradient(
+    from 0deg,
+    rgb(122 82 179 / 0) 0deg,
+    rgb(122 82 179 / 0.3) 180deg,
+    rgb(122 82 179 / 0.65) 288deg,
+    rgb(122 82 179 / 0.92) 348.2deg,
+    rgb(122 82 179 / 1) 351.2deg,
+    rgb(122 82 179 / 1) 359.2deg,
+    rgb(122 82 179 / 0) 359.7deg,
+    transparent 359.7deg 360deg
+  );
+}
