@@ -25,15 +25,19 @@ const items = [
     <div class="flex flex-wrap gap-x-4 gap-y-2 justify-between items-center">
       <Link href="/" prefetch="viewport" underline={false}>
         <span class="inline-flex items-center gap-2">
-          <img
-            src="/images/mark-112.png"
-            srcset="/images/mark-56.png 1x, /images/mark-112.png 2x"
-            alt=""
-            width="28"
-            height="28"
-            decoding="async"
-            class="size-7 shrink-0 rounded-full object-cover ring-1 ring-black/10 dark:ring-white/20"
-          />
+          <span class="week-ring-wrap">
+            <img
+              src="/images/mark-112.png"
+              srcset="/images/mark-56.png 1x, /images/mark-112.png 2x"
+              alt=""
+              width="28"
+              height="28"
+              decoding="async"
+              class="size-7 shrink-0 rounded-full object-cover week-ring-face"
+            />
+            <span class="week-ring" aria-hidden="true"></span>
+            <span class="week-ring-today" aria-hidden="true"></span>
+          </span>
           <span class="font-semibold text-[15px] sm:text-base">{site.title}</span>
         </span>
       </Link>

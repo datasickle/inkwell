@@ -152,6 +152,10 @@ const jsonLdText = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
     root.classList.toggle("dark", dark);
     root.setAttribute("data-theme-mode", mode);
 
+    // 星期环：周一记 0、周日记 6。按访客本机日期算，跨天刷新即变；
+    // 放在这里是为了首帧就有正确的颜色，不必等组件脚本跑起来。
+    root.setAttribute("data-weekday", String((new Date().getDay() + 6) % 7));
+
     (function () {
       var defaults = { size: "m", leading: "normal", font: "sans" };
       var keys = ["size", "leading", "font"];

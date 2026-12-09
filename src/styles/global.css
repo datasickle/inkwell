@@ -1190,3 +1190,81 @@ article .katex-display > .katex {
     animation: none;
   }
 }
+
+/*
+ * 星期环：头像外面一圈七段色环，赤橙黄绿青蓝紫对应周一→周日，
+ * 今天那一段加粗、其余变淡。
+ * 颜色由 JS 写到 <html data-weekday="0..6"> 上（0 = 周一），
+ * 见 Head.astro 里首帧前那段脚本；没 JS 时默认显示周一。
+ */
+html {
+  --wd-i: 0;
+  --wd-color: #d1453b;
+}
+
+html[data-weekday="0"] { --wd-i: 0; --wd-color: #d1453b; }
+html[data-weekday="1"] { --wd-i: 1; --wd-color: #e0812b; }
+html[data-weekday="2"] { --wd-i: 2; --wd-color: #d3a72c; }
+html[data-weekday="3"] { --wd-i: 3; --wd-color: #3d8b52; }
+html[data-weekday="4"] { --wd-i: 4; --wd-color: #2f8a92; }
+html[data-weekday="5"] { --wd-i: 5; --wd-color: #3b6fc4; }
+html[data-weekday="6"] { --wd-i: 6; --wd-color: #7a52b3; }
+
+.week-ring-wrap {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.week-ring,
+.week-ring-today {
+  position: absolute;
+  inset: -3.2px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* 头像和色环之间留 1px 背景色，免得线条直接压到色环上显得糊 */
+.week-ring-face {
+  box-shadow: 0 0 0 1px rgb(250 250 250);
+}
+
+html.dark .week-ring-face {
+  box-shadow: 0 0 0 1px #161616;
+}
+
+/* 底环：七段常色，段与段之间留一点缝 */
+.week-ring {
+  background: conic-gradient(
+    from -90deg,
+    transparent 0deg 1.6deg,
+    rgb(209 69 59 / 0.85) 1.6deg 49.83deg,
+    transparent 49.83deg 53.03deg,
+    rgb(224 129 43 / 0.85) 53.03deg 101.26deg,
+    transparent 101.26deg 104.46deg,
+    rgb(211 167 44 / 0.85) 104.46deg 152.69deg,
+    transparent 152.69deg 155.89deg,
+    rgb(61 139 82 / 0.85) 155.89deg 204.11deg,
+    transparent 204.11deg 207.31deg,
+    rgb(47 138 146 / 0.85) 207.31deg 255.54deg,
+    transparent 255.54deg 258.74deg,
+    rgb(59 111 196 / 0.85) 258.74deg 306.97deg,
+    transparent 306.97deg 310.17deg,
+    rgb(122 82 179 / 0.85) 310.17deg 358.4deg,
+    transparent 358.4deg 360deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.1px), #000 calc(100% - 1.9px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.1px), #000 calc(100% - 1.9px));
+}
+
+/* 今天那一段：只画当前那 1/7，并且更粗，压住底环 */
+.week-ring-today {
+  background: conic-gradient(
+    from calc(var(--wd-i) * 51.4286deg - 90deg),
+    var(--wd-color) 0deg 47.2deg,
+    transparent 47.2deg 360deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.6px), #000 calc(100% - 2.4px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.6px), #000 calc(100% - 2.4px));
+}
+

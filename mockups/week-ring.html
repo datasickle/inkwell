@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8" />
+<title>星期环 · 方案样例</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --ink: #1b1b1b;
+    --muted: #6f6f6f;
+    --line: #e6e6e6;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 26px 30px 34px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  h1 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+  .sub { font-size: 12px; color: var(--muted); margin: 0 0 20px; }
+  section { margin-bottom: 22px; }
+  .sec-title { font-size: 12px; color: var(--muted); letter-spacing: .05em; margin: 0 0 12px; }
+  .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  .panel.dark { background: #161616; border-color: #2a2a2a; }
+
+  /* 站头品牌区：40px 圆头像 + 站点名 */
+  .brand { display: inline-flex; align-items: center; gap: 9px; }
+  .wordmark { font-size: 17px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; }
+  .panel.dark .wordmark { color: #f0f0f0; }
+
+  .av { position: relative; }
+  .av img { display: block; border-radius: 50%; }
+  .av .ring, .av .ring-hi {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--w)), #000 calc(100% - var(--w) + 0.5px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - var(--w)), #000 calc(100% - var(--w) + 0.5px));
+  }
+  .av .ring { --w: 2.6px; }
+  .av .ring-hi { --w: 4.2px; }
+
+  .variants { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .vcard { border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .vcard h3 { font-size: 12.5px; margin: 0 0 3px; font-weight: 600; }
+  .vcard p { font-size: 11px; color: var(--muted); margin: 0 0 14px; line-height: 1.5; min-height: 32px; }
+
+  .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+  .day { text-align: center; }
+  .day .lbl { font-size: 11px; color: var(--muted); margin-top: 10px; }
+  .day .lbl b { color: var(--ink); font-weight: 600; }
+  .day .av { display: inline-block; }
+
+  .zoom { display: flex; gap: 22px; align-items: center; }
+</style>
+</head>
+<body>
+
+<h1>星期环 · 三个方案</h1>
+<p class="sub">七色对应周一 → 周日：赤 橙 黄 绿 青 蓝 紫。下面以「今天 = 周四」为例，再展开一周七天。</p>
+
+<section class="panel">
+  <div class="variants">
+    <div class="vcard">
+      <h3>A 单色环</h3>
+      <p>整圈只有今天一种颜色，最安静</p>
+      <div data-variant="A" data-day="3"></div>
+    </div>
+    <div class="vcard">
+      <h3>B 七段常色</h3>
+      <p>七段都在，今天那段加粗提亮</p>
+      <div data-variant="B" data-day="3"></div>
+    </div>
+    <div class="vcard">
+      <h3>C 过去实 / 未来淡</h3>
+      <p>走过的实色，今天最亮，未来很淡</p>
+      <div data-variant="C" data-day="3"></div>
+    </div>
+    <div class="vcard">
+      <h3>D 周进度弧</h3>
+      <p>从周一画到今天，「这周走了多远」</p>
+      <div data-variant="D" data-day="3"></div>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <p class="sec-title">B 方案 · 一周七天</p>
+  <div class="days" id="daysB"></div>
+</section>
+
+<section class="panel">
+  <p class="sec-title">C 方案 · 一周七天</p>
+  <div class="days" id="daysC"></div>
+</section>
+
+<section class="row">
+  <div class="panel dark">
+    <p class="sec-title" style="color:#8b8b8b">深色下的 A / B / C</p>
+    <div class="row" style="gap:26px">
+      <span data-variant="A" data-day="3"></span>
+      <span data-variant="B" data-day="3"></span>
+      <span data-variant="C" data-day="3"></span>
+    </div>
+  </div>
+  <div class="panel">
+    <p class="sec-title">放大看 B：周一 / 周四 / 周日</p>
+    <div class="zoom" id="zoomB"></div>
+  </div>
+</section>
+
+<script>
+  const HEX = ["#d1453b", "#e0812b", "#d3a72c", "#3d8b52", "#2f8a92", "#3b6fc4", "#7a52b3"];
+  const NAMES = ["一", "二", "三", "四", "五", "六", "日"];
+  const SLICE = 360 / 7;
+
+  const rgb = (hex, a) => {
+    const n = parseInt(hex.slice(1), 16);
+    return `rgb(${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255} / ${a})`;
+  };
+
+  // 用 conic-gradient 画环：from -90deg 表示从 12 点开始
+  function ringStyle(kind, today, alphaOf) {
+    let stops = [];
+    for (let i = 0; i < 7; i++) {
+      const from = i * SLICE;
+      const to = (i + 1) * SLICE;
+      const a = alphaOf(i, today);
+      if (a > 0) stops.push(`${rgb(HEX[i], a)} ${from + 1.6}deg ${to - 1.6}deg`);
+    }
+    return `conic-gradient(from -90deg, transparent 0deg 1.6deg, ${stops.join(", ")}, transparent 358.4deg 360deg)`;
+  }
+
+  function makeAvatar(kind, today, size) {
+    const wrap = document.createElement("span");
+    wrap.className = "av";
+    wrap.style.width = size + "px";
+    wrap.style.height = size + "px";
+    wrap.style.display = "inline-block";
+
+    const img = document.createElement("img");
+    img.src = "avatar.png";
+    img.alt = "";
+    img.style.width = size + "px";
+    img.style.height = size + "px";
+    wrap.appendChild(img);
+
+    const pad = Math.round(size * 0.09);
+
+    if (kind === "A") {
+      const r = document.createElement("span");
+      r.className = "ring";
+      r.style.inset = -pad + "px";
+      r.style.background = `conic-gradient(${rgb(HEX[today], 1)} 0deg 360deg)`;
+      wrap.appendChild(r);
+    }
+
+    if (kind === "B" || kind === "C") {
+      const base = document.createElement("span");
+      base.className = "ring";
+      base.style.inset = -pad + "px";
+      base.style.background = ringStyle(kind, today, (i, t) => {
+        if (kind === "B") return i === t ? 0 : 0.85;
+        return i === t ? 0 : i < t ? 0.9 : 0.32;
+      });
+      wrap.appendChild(base);
+
+      const hi = document.createElement("span");
+      hi.className = "ring-hi";
+      hi.style.inset = -pad + "px";
+      hi.style.background = ringStyle(kind, today, (i, t) => (i === t ? 1 : 0));
+      wrap.appendChild(hi);
+    }
+
+    if (kind === "D") {
+      const track = document.createElement("span");
+      track.className = "ring";
+      track.style.inset = -pad + "px";
+      track.style.background = "rgb(0 0 0 / 0.08)";
+      wrap.appendChild(track);
+
+      const arc = document.createElement("span");
+      arc.className = "ring-hi";
+      arc.style.inset = -pad + "px";
+      const deg = (today + 1) * SLICE;
+      arc.style.background = `conic-gradient(from -90deg, ${rgb(HEX[today], 1)} 0deg ${deg - 2}deg, transparent ${deg - 2}deg 360deg)`;
+      wrap.appendChild(arc);
+    }
+
+    return wrap;
+  }
+
+  function fill(el, kind, day, size, withName) {
+    el.innerHTML = "";
+    el.style.display = withName ? "flex" : "inline-block";
+    el.style.alignItems = "center";
+    el.style.gap = "9px";
+    el.appendChild(makeAvatar(kind, day, size));
+    if (withName) {
+      const w = document.createElement("span");
+      w.className = "wordmark";
+      w.textContent = "datasickle's blog";
+      el.appendChild(w);
+    }
+  }
+
+  document.querySelectorAll("[data-variant]").forEach((el) => {
+    fill(el, el.dataset.variant, Number(el.dataset.day || 0), 40, true);
+  });
+
+  for (const [id, kind] of [["daysB", "B"], ["daysC", "C"]]) {
+    const host = document.getElementById(id);
+    for (let d = 0; d < 7; d++) {
+      const cell = document.createElement("div");
+      cell.className = "day";
+      cell.appendChild(makeAvatar(kind, d, 36));
+      const lbl = document.createElement("div");
+      lbl.className = "lbl";
+      lbl.innerHTML = `周${NAMES[d]}${d === 3 ? " <b>今天</b>" : ""}`;
+      cell.appendChild(lbl);
+      host.appendChild(cell);
+    }
+  }
+
+  const zoom = document.getElementById("zoomB");
+  [0, 3, 6].forEach((d) => zoom.appendChild(makeAvatar("B", d, 88)));
+</script>
+</body>
+</html>
