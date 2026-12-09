@@ -1201,15 +1201,16 @@ article .katex-display > .katex {
 html {
   --wd-i: 0;
   --wd-color: #d1453b;
+  --wd-rgb: 209 69 59;
 }
 
-html[data-weekday="0"] { --wd-i: 0; --wd-color: #d1453b; }
-html[data-weekday="1"] { --wd-i: 1; --wd-color: #e0812b; }
-html[data-weekday="2"] { --wd-i: 2; --wd-color: #d3a72c; }
-html[data-weekday="3"] { --wd-i: 3; --wd-color: #3d8b52; }
-html[data-weekday="4"] { --wd-i: 4; --wd-color: #2f8a92; }
-html[data-weekday="5"] { --wd-i: 5; --wd-color: #3b6fc4; }
-html[data-weekday="6"] { --wd-i: 6; --wd-color: #7a52b3; }
+html[data-weekday="0"] { --wd-i: 0; --wd-color: #d1453b; --wd-rgb: 209 69 59; }
+html[data-weekday="1"] { --wd-i: 1; --wd-color: #e0812b; --wd-rgb: 224 129 43; }
+html[data-weekday="2"] { --wd-i: 2; --wd-color: #d3a72c; --wd-rgb: 211 167 44; }
+html[data-weekday="3"] { --wd-i: 3; --wd-color: #3d8b52; --wd-rgb: 61 139 82; }
+html[data-weekday="4"] { --wd-i: 4; --wd-color: #2f8a92; --wd-rgb: 47 138 146; }
+html[data-weekday="5"] { --wd-i: 5; --wd-color: #3b6fc4; --wd-rgb: 59 111 196; }
+html[data-weekday="6"] { --wd-i: 6; --wd-color: #7a52b3; --wd-rgb: 122 82 179; }
 
 .week-ring-wrap {
   position: relative;
@@ -1354,4 +1355,67 @@ html[data-weekday="6"] .week-ring-today {
     rgb(122 82 179 / 0) 359.7deg,
     transparent 359.7deg 360deg
   );
+}
+
+/*
+ * 站内换页时：彗星淡出，一圈短弧顶上原地转，表示「在取下一页」。
+ * 弧的颜色跟着当天走（--wd-rgb），所以转起来还是"今天"的颜色。
+ * 状态类由 src/scripts/theme.ts 挂：is-navigating（转）→ is-settling（淡出 200ms）。
+ */
+.week-ring-today,
+.week-ring-busy {
+  transition: opacity 160ms ease;
+}
+
+.week-ring-busy {
+  position: absolute;
+  inset: -3.2px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  animation: week-ring-spin 900ms linear infinite;
+  animation-play-state: paused;
+  background: conic-gradient(
+    from 0deg,
+    rgb(var(--wd-rgb) / 0) 0deg,
+    rgb(var(--wd-rgb) / 0.4) 42deg,
+    rgb(var(--wd-rgb) / 1) 78deg,
+    rgb(var(--wd-rgb) / 0) 80deg 360deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3.2px), #000 calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3.2px), #000 calc(100% - 3px));
+}
+
+html.is-navigating .week-ring-today {
+  opacity: 0;
+}
+
+html.is-navigating .week-ring-busy,
+html.is-settling .week-ring-busy {
+  animation-play-state: running;
+}
+
+html.is-navigating .week-ring-busy {
+  opacity: 1;
+}
+
+@keyframes week-ring-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .week-ring-busy {
+    animation: none;
+    background: conic-gradient(
+      from 0deg,
+      rgb(var(--wd-rgb) / 0.15) 0deg,
+      rgb(var(--wd-rgb) / 0.95) 78deg,
+      rgb(var(--wd-rgb) / 0.15) 80deg 360deg
+    );
+  }
+  html.is-navigating .week-ring-today {
+    opacity: 0.5;
+  }
 }

@@ -58,6 +58,37 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden) applyWeekday();
 });
 
+// 站内换页时让星期环转起来：点链接那一刻起转，新页面渲染完成再淡回彗星。
+// 有预取时换页可能只要 40ms，直接停会闪一下，所以设一个最短显示时间。
+const NAV_RING_MIN_MS = 150;
+let navRingStart = 0;
+let navRingTimer: number | undefined;
+
+function startNavRing(): void {
+  const root = document.documentElement;
+  window.clearTimeout(navRingTimer);
+  root.classList.remove("is-settling");
+  root.classList.add("is-navigating");
+  navRingStart = Date.now();
+}
+
+function stopNavRing(): void {
+  const root = document.documentElement;
+  if (!root.classList.contains("is-navigating")) return;
+  const wait = Math.max(0, NAV_RING_MIN_MS - (Date.now() - navRingStart));
+  navRingTimer = window.setTimeout(() => {
+    // 先淡出（is-settling 让弧线继续转），200ms 后再摘干净，避免"咔"一下停住
+    root.classList.add("is-settling");
+    root.classList.remove("is-navigating");
+    navRingTimer = window.setTimeout(() => root.classList.remove("is-settling"), 200);
+  }, wait);
+}
+
+document.addEventListener("astro:before-preparation", startNavRing);
+document.addEventListener("astro:page-load", stopNavRing);
+// 万一换页被打断（下载失败、用户中止），别让环一直转
+window.addEventListener("pagehide", () => document.documentElement.classList.remove("is-navigating", "is-settling"));
+
 // 跟随系统时要响应系统切换；换页后（ClientRouter）也要重新对齐一次
 export function watchTheme(onChange: (mode: ThemeMode) => void): void {
   const mq = window.matchMedia("(prefers-color-scheme: dark)");
