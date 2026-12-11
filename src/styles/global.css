@@ -1422,42 +1422,41 @@ html.is-navigating .week-ring-busy {
 
 /* ---------- 首页人物卡 ---------- */
 
-.who-card {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  padding: 22px 22px 20px;
+.who {
+  padding: 20px 22px;
   border: 1px solid rgba(0, 0, 0, 0.07);
   border-radius: 16px;
   background: #fff;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.025);
 }
 
-html.dark .who-card {
+html.dark .who {
   background: #1c1c1c;
   border-color: rgba(255, 255, 255, 0.09);
   box-shadow: none;
 }
 
+.who-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .who-avatar {
   flex: none;
-  width: 56px;
-  height: 56px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   object-fit: cover;
-  box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.06),
-    0 2px 8px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
 }
 
 html.dark .who-avatar {
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.14),
-    0 2px 8px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
 }
 
 .who-name {
-  font-size: 17.5px;
+  font-size: 17px;
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.015em;
@@ -1468,36 +1467,17 @@ html.dark .who-name {
   color: #f0f0f0;
 }
 
-.who-line {
-  max-width: 30em;
-  margin-top: 6px;
-  font-size: 13.5px;
-  line-height: 1.75;
-  color: #6c6c6c;
-}
-
-html.dark .who-line {
-  color: #9c9c9c;
-}
-
-.who-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px;
-  margin-top: 15px;
-}
-
 .who-subscribe {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 32px;
-  padding: 0 14px;
-  border-radius: 9px;
+  height: 30px;
+  margin-left: auto;
+  padding: 0 13px;
+  border-radius: 8px;
   background: #1b1b1b;
   color: #fff;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
   text-decoration: none;
   transition: background 0.18s ease;
@@ -1518,10 +1498,22 @@ html.dark .who-subscribe:hover {
   color: #161616;
 }
 
+.who-line {
+  margin-top: 13px;
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: #6c6c6c;
+}
+
+html.dark .who-line {
+  color: #9c9c9c;
+}
+
 .who-mail {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  margin-top: 11px;
   font-size: 12.5px;
   color: #7a7a7a;
   text-decoration: none;
@@ -1543,8 +1535,7 @@ html.dark .who-mail:hover {
 }
 
 @media (max-width: 420px) {
-  .who-card {
-    gap: 14px;
+  .who {
     padding: 18px 18px 16px;
   }
 }

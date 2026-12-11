@@ -73,7 +73,7 @@ if (withImage) {
 }
 
 console.log('\n首页人物卡');
-ok('有 who-card', home.includes('class="who-card'));
+ok('有人物卡（身份行 + 订阅在右）', home.includes('class="who"') && home.includes('class="who-row"'));
 ok('显示作者名', home.includes('class="who-name"') && home.includes('datasickle'));
 ok('订阅按钮指向 feed', /class="who-subscribe"\s+href="\/rss.xml"/.test(home));
 ok('邮箱是 mailto 链接且明码显示', home.includes('href="mailto:datasickle@gmail.com"') && /datasickle@gmail\.com\s*<\/a>/.test(home));
