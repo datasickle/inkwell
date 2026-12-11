@@ -72,6 +72,21 @@ if (withImage) {
   ok('图片都带 width/height', imgs.every((tag) => /\swidth="\d+"/.test(tag) && /\sheight="\d+"/.test(tag)));
 }
 
+console.log('\n首页人物卡');
+ok('有 who-card', home.includes('class="who-card'));
+ok('显示作者名', home.includes('class="who-name"') && home.includes('datasickle'));
+ok('订阅按钮指向 feed', /class="who-subscribe"\s+href="\/rss.xml"/.test(home));
+ok('邮箱是 mailto 链接且明码显示', home.includes('href="mailto:datasickle@gmail.com"') && /datasickle@gmail\.com\s*<\/a>/.test(home));
+ok('导航里没有「关于」了', !home.includes('href="/about/"'));
+
+console.log('\n关于页的善后');
+ok('/about/ 不再生成', !existsSync(join(DIST, 'about', 'index.html')));
+const redirects = join(DIST, '_redirects');
+ok('_redirects 被复制进 dist', existsSync(redirects));
+if (existsSync(redirects)) {
+  ok('_redirects 里有一行 301', /^\/about\/\s+\/\s+301$/m.test(readFileSync(redirects, 'utf8')));
+}
+
 console.log('\n部署探针');
 const versionFile = join(DIST, 'version.json');
 ok('生成了 /version.json', existsSync(versionFile));

@@ -29,19 +29,56 @@ const notes = sortNotes(
 <Base>
   <Container>
     <div class="space-y-14">
-      <section class="animate space-y-2">
-        <h1 class="text-2xl font-semibold text-black dark:text-white">
-          最近
-        </h1>
-        <p class="text-sm">随便写写。</p>
-        <p class="text-sm text-black/50 dark:text-white/50">
-          第一次来，可以从
-          <a
-            href="/20261125-blog/"
-            class="underline decoration-black/20 underline-offset-2 hover:decoration-current dark:decoration-white/25"
-            >《给静态博客配个编辑器》</a
-          >开始。
-        </p>
+      <section class="who-card animate">
+        <img
+          class="who-avatar"
+          src="/images/avatar.png"
+          alt={site.author}
+          width="56"
+          height="56"
+        />
+        <div class="who-body">
+          <div class="who-name">{site.author}</div>
+          <p class="who-line">
+            白天写代码，晚上写点别的。文章是写完的，碎片是没写完的。
+          </p>
+          <div class="who-actions">
+            <a class="who-subscribe" href="/rss.xml">
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M4 11a9 9 0 0 1 9 9"></path>
+                <path d="M4 4a16 16 0 0 1 16 16"></path>
+                <circle cx="5" cy="19" r="1.4" fill="currentColor" stroke="none"></circle>
+              </svg>
+              订阅
+            </a>
+            <a class="who-mail" href={`mailto:${site.email}`}>
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                <path d="m3.5 7 8.5 6 8.5-6"></path>
+              </svg>
+              {site.email}
+            </a>
+          </div>
+        </div>
       </section>
 
       {

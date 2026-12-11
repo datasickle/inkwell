@@ -6,7 +6,7 @@ import site from "../../site.json";
 // 当前路径决定导航高亮。文章详情页也算「文章」，因为那是同一栏内容。
 const path = Astro.url.pathname.replace(/\/+$/, "");
 const first = path.split("/").filter(Boolean)[0] ?? "";
-const sections = ["notes", "tags", "archive", "search", "about"];
+const sections = ["notes", "tags", "archive", "search"];
 const isSection = sections.includes(first);
 const isAsset = first === "rss.xml" || first === "app" || first === "og";
 
@@ -16,7 +16,6 @@ const items = [
   { href: "/tags/", label: "标签", active: first === "tags" },
   { href: "/archive/", label: "归档", active: first === "archive" },
   { href: "/search/", label: "搜索", active: first === "search" },
-  { href: "/about/", label: "关于", active: first === "about" },
 ];
 ---
 
