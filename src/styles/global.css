@@ -30,7 +30,15 @@
     @apply font-sans antialiased flex flex-col;
     @apply bg-neutral-50 dark:bg-neutral-900;
     @apply text-black/60 dark:text-white/70;
+    /* 页底纹理：取自 logo 外圈的周环（几组不完整的同心弧），浅色/深色各一张。
+       线条透明度已经压在 0.085 / 0.055，正文放在上面时不会被抢。 */
+    background-image: url("/bg-rings.svg");
+    background-repeat: repeat;
     text-rendering: optimizeLegibility;
+  }
+
+  html.dark body {
+    background-image: url("/bg-rings-dark.svg");
   }
 
   ::selection {
@@ -69,6 +77,21 @@
 
   main {
     @apply flex-1 py-32;
+    /* 只压住顶部一段（固定像素，不随文章长度缩放）：
+       页头附近保持干净，往下逐渐露出页底的周环纹理。 */
+    background-image: linear-gradient(
+      #fafafa 0,
+      #fafafa 90px,
+      rgb(250 250 250 / 0) 340px
+    );
+  }
+
+  html.dark main {
+    background-image: linear-gradient(
+      #171717 0,
+      #171717 90px,
+      rgb(23 23 23 / 0) 340px
+    );
   }
 
   footer {
