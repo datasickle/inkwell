@@ -1,5 +1,17 @@
 @import 'katex/dist/katex.min.css';
 
+:root {
+  --sl-color-accent-low: #1e1b4b;
+  --sl-color-accent: #5755d8;
+  --sl-color-accent-high: #c7c5ff;
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: #e4e3fc;
+  --sl-color-accent: #5755d8;
+  --sl-color-accent-high: #322f9e;
+}
+
 .archive-page {
   color: var(--sl-color-text);
 }
@@ -146,5 +158,6 @@
 }
 
 .sl-blog-metadata-authors .sl-blog-author .sl-blog-author-picture {
-  border-color: var(--sl-color-text-accent);
+  border: none;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
 }
