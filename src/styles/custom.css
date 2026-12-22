@@ -145,6 +145,6 @@
   flex: none;
 }
 
-.sl-blog-author-picture {
+.sl-blog-metadata-authors .sl-blog-author .sl-blog-author-picture {
   border-color: var(--sl-color-text-accent);
 }
