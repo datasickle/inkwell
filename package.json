@@ -17,5 +17,8 @@
     "remark-cjk-friendly": "^2.3.5",
     "remark-math": "^6.0.0",
     "starlight-blog": "^0.31.1"
+  },
+  "optionalDependencies": {
+    "node-linux-x64": "24.24.0"
   }
 }
