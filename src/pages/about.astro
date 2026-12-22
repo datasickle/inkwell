@@ -1,0 +1,20 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'About',
+    pagefind: false,
+    prev: false,
+    next: false,
+    editUrl: false,
+    tableOfContents: false,
+  }}
+>
+  <div class="about-page">
+    <p>这里是 <strong>datasickle</strong> 的个人博客。</p>
+    <p>白天写代码，晚上写点别的。文章是写完的，碎片是没写完的。</p>
+    <p>邮箱：<a href="mailto:datasickle@gmail.com">datasickle@gmail.com</a></p>
+  </div>
+</StarlightPage>

@@ -1,63 +1,71 @@
 ---
-import Base from "../layouts/Base.astro";
-import Container from "../components/Container.astro";
-import { getCollection } from "astro:content";
-import type { CollectionEntry } from "astro:content";
-import { formatDay } from "../lib/format";
-import { yearOf } from "../lib/datetime";
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { getCollection } from 'astro:content';
 
-const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
-  (a, b) =>
-    b.data.date.valueOf() - a.data.date.valueOf() || a.id.localeCompare(b.id)
+const entries = await getCollection(
+  'docs',
+  ({ id, data }) => id.startsWith('blog/') && !data.draft,
 );
 
-const groups: { year: number; items: CollectionEntry<"blog">[] }[] = [];
+const posts = entries
+  .map((entry) => {
+    const date = new Date(entry.data.date);
+    return {
+      title: entry.data.title,
+      href: `/${entry.id}/`,
+      date,
+      shortDate: `${String(date.getUTCMonth() + 1).padStart(2, '0')}-${String(date.getUTCDate()).padStart(2, '0')}`,
+      isoDate: date.toISOString(),
+    };
+  })
+  .sort(
+    (a, b) =>
+      b.date.getTime() - a.date.getTime() || a.title.localeCompare(b.title, 'zh-CN'),
+  );
+
+const groups: { year: number; items: typeof posts }[] = [];
 for (const post of posts) {
-  const year = yearOf(post.data.date);
-  const last = groups[groups.length - 1];
-  if (last && last.year === year) last.items.push(post);
-  else groups.push({ year, items: [post] });
+  const year = post.date.getUTCFullYear();
+  let group = groups.find((item) => item.year === year);
+  if (!group) {
+    group = { year, items: [] };
+    groups.push(group);
+  }
+  group.items.push(post);
 }
 ---
 
-<Base title="归档">
-  <Container>
-    <div class="space-y-14">
-      <section class="animate space-y-2">
-        <h1 class="text-2xl font-semibold text-black dark:text-white">归档</h1>
-        <p class="text-sm">共 {posts.length} 篇</p>
-      </section>
-
-      {
-        groups.length === 0 ? (
-          <p class="animate text-sm">还没有文章。</p>
-        ) : (
-          <div class="space-y-10">
-            {groups.map((group) => (
-              <section class="animate space-y-3">
-                <div class="text-xs font-semibold tracking-[0.2em] opacity-50">
-                  {group.year}
-                </div>
-                <ul class="space-y-2">
-                  {group.items.map((post) => (
-                    <li class="flex items-baseline gap-3 text-sm">
-                      <span class="shrink-0 tabular-nums opacity-40">
-                        {formatDay(post.data.date)}
-                      </span>
-                      <a
-                        href={`/${post.id}/`}
-                        class="transition-colors duration-300 hover:text-black dark:hover:text-white"
-                      >
-                        {post.data.title}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </section>
+<StarlightPage
+  frontmatter={{
+    title: 'Archive',
+    pagefind: false,
+    prev: false,
+    next: false,
+    editUrl: false,
+    tableOfContents: false,
+  }}
+>
+  <div class="archive-page">
+    <p class="archive-summary">共 {posts.length} 篇文章，按发布时间归档。</p>
+    {posts.length === 0 ? (
+      <p>还没有文章。</p>
+    ) : (
+      groups.map((group) => (
+        <section class="archive-group">
+          <h2 class="archive-year">
+            {group.year}
+            <span class="archive-year-count">{group.items.length} 篇</span>
+          </h2>
+          <ul class="archive-list">
+            {group.items.map((post) => (
+              <li class="archive-item">
+                <time class="archive-date" datetime={post.isoDate}>{post.shortDate}</time>
+                <a href={post.href}>{post.title}</a>
+              </li>
             ))}
-          </div>
-        )
-      }
-    </div>
-  </Container>
-</Base>
+          </ul>
+        </section>
+      ))
+    )}
+  </div>
+</StarlightPage>

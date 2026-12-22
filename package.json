@@ -1,44 +1,21 @@
 {
-  "name": "inkwell-blog",
-  "version": "1.0.0",
+  "name": "inkwell-starlight",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "个人博客：Astro 静态站 + 写作台（网页 / Android App），内容存 GitHub",
   "scripts": {
     "dev": "astro dev",
-    "build": "node tools/optimize-images.mjs && astro build && node tools/copy-app.mjs",
+    "build": "node scripts/ensure-native.mjs && astro build",
     "preview": "astro preview",
-    "write": "node writer/server.mjs",
-    "app:dev": "node tools/dev-server.mjs",
-    "app:serve": "node tools/serve-app.mjs",
-    "test": "node tests/api.mjs",
-    "test:push": "node tests/push.mjs",
-    "test:app": "node tests/app-core.mjs",
-    "test:auth": "node tests/auth.mjs",
-    "test:img": "node tests/image.mjs",
-    "test:notes": "node tests/notes.mjs",
-    "test:pages": "node tests/pages.mjs",
-    "check:content": "node tools/check-content.mjs",
-    "check:deploy": "node tools/check-deploy.mjs",
-    "android:sync": "cap sync android",
-    "android:open": "cap open android",
-    "app:copy": "node tools/copy-app.mjs"
+    "check": "astro check"
   },
   "dependencies": {
-    "@capacitor/android": "^8.6.2",
-    "@capacitor/core": "^8.6.2",
-    "astro": "^6.4.8",
-    "remark-cjk-friendly": "^2.3.4"
-  },
-  "devDependencies": {
-    "@astrojs/sitemap": "^3.7.6",
-    "@capacitor/cli": "^8.6.2",
-    "@tailwindcss/typography": "^0.5.20",
-    "autoprefixer": "^10.7.0",
+    "@astrojs/starlight": "^0.43.4",
+    "astro": "^7.5.3",
     "katex": "^0.19.1",
-    "postcss": "^8.5.33",
     "rehype-katex": "^7.0.1",
+    "remark-cjk-friendly": "^2.3.5",
     "remark-math": "^6.0.0",
-    "tailwindcss": "^3.4.19"
+    "starlight-blog": "^0.31.1"
   }
 }

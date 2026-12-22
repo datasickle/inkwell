@@ -1,1 +1,22 @@
-/about/  /  301
+# 旧站文章地址 /<slug>/ -> 新站 /blog/<slug>/
+/20201216-io-liu/ /blog/20201216-io-liu/ 301
+/20201219-mei-ju/ /blog/20201219-mei-ju/ 301
+/20201220-ming-ti-luo-ji/ /blog/20201220-ming-ti-luo-ji/ 301
+/20201223-xian-cheng/ /blog/20201223-xian-cheng/ 301
+/20201226-lun-tu/ /blog/20201226-lun-tu/ 301
+/20210307-mian-xiang-dui-xiang/ /blog/20210307-mian-xiang-dui-xiang/ 301
+/20210320-shu-zu/ /blog/20210320-shu-zu/ 301
+/20210327-huo-qu-shu-ju-ku-lian-jie/ /blog/20210327-huo-qu-shu-ju-ku-lian-jie/ 301
+/20210327-jdbc-gai-shu/ /blog/20210327-jdbc-gai-shu/ 301
+/20220207-maven/ /blog/20220207-maven/ 301
+/20220307-springmvc/ /blog/20220307-springmvc/ 301
+/20261123-kai-zhang/ /blog/20261123-kai-zhang/ 301
+/20261125-blog/ /blog/20261125-blog/ 301
+/20261126-rag-flow/ /blog/20261126-rag-flow/ 301
+/20261211-anki/ /blog/20261211-anki/ 301
+
+# 旧站入口与订阅
+/posts/ /blog/ 301
+/tags/ /blog/tags/ 301
+/search/ /blog/ 301
+/rss.xml /blog/rss.xml 301
