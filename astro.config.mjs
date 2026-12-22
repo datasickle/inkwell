@@ -81,6 +81,7 @@ export default defineConfig({
               name: 'datasickle',
               title: '偶尔记点东西。',
               picture: '/avatar.png',
+              url: 'https://datasickle.top/about/',
             },
           },
           metrics: {

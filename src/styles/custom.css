@@ -144,3 +144,7 @@
   object-fit: cover;
   flex: none;
 }
+
+.sl-blog-author-picture {
+  border-color: var(--sl-color-text-accent);
+}
