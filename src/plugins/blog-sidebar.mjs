@@ -2,6 +2,7 @@ import { defineRouteMiddleware } from '@astrojs/starlight/route-data';
 
 const ARCHIVE_HREF = '/archive/';
 const ABOUT_HREF = '/about/';
+const WRITER_HREF = '/app/';
 
 function normalizePath(path) {
   return path.replace(/\/+$/, '') || '/';
@@ -61,6 +62,17 @@ function makeAboutLink(isCurrent) {
   };
 }
 
+function makeWriterLink() {
+  return {
+    type: 'link',
+    label: '写作台',
+    href: WRITER_HREF,
+    isCurrent: false,
+    attrs: {},
+    badge: undefined,
+  };
+}
+
 export const onRequest = defineRouteMiddleware((context) => {
   const { starlightRoute } = context.locals;
   const { starlightBlog } = context.locals;
@@ -115,6 +127,7 @@ export const onRequest = defineRouteMiddleware((context) => {
         attrs: {},
         badge: undefined,
       },
+      makeWriterLink(),
     ];
     return;
   }
@@ -160,6 +173,11 @@ export const onRequest = defineRouteMiddleware((context) => {
       makeAboutLink(false),
     );
   }
+
+  const hasWriterLink = sidebar.some(
+    (item) => item.type === 'link' && item.href === WRITER_HREF,
+  );
+  if (!hasWriterLink) sidebar.push(makeWriterLink());
 
   starlightRoute.sidebar = sidebar;
 });

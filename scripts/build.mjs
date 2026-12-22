@@ -22,7 +22,12 @@ function runBuild(node = process.execPath, extraPath = "") {
     stdio: "inherit",
     env,
   });
-  process.exit(result.status ?? 1);
+  if ((result.status ?? 1) !== 0) process.exit(result.status ?? 1);
+  const copy = spawnSync(process.execPath, [path.resolve("scripts/copy-app.mjs")], {
+    stdio: "inherit",
+    env,
+  });
+  process.exit(copy.status ?? 1);
 }
 
 if (!tooOld) {
