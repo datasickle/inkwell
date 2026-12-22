@@ -1,0 +1,46 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { getCollection } from 'astro:content';
+
+const entries = await getCollection(
+  'docs',
+  ({ id, data }) => id.startsWith('blog/') && !data.draft,
+);
+
+const tags = new Map();
+for (const entry of entries) {
+  for (const label of entry.data.tags ?? []) {
+    const slug = label.toLowerCase();
+    const item = tags.get(slug) ?? { label, slug, count: 0 };
+    item.count += 1;
+    tags.set(slug, item);
+  }
+}
+
+const tagList = [...tags.values()].sort(
+  (a, b) => b.count - a.count || a.label.localeCompare(b.label, 'zh-CN'),
+);
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Tags',
+    pagefind: false,
+    prev: false,
+    next: false,
+    editUrl: false,
+    tableOfContents: false,
+  }}
+>
+  <div class="tags-page">
+    <p class="tags-summary">共 {tagList.length} 个标签，点击查看对应文章。</p>
+    <div class="tags-list">
+      {tagList.map((tag) => (
+        <a href={`/blog/tags/${tag.slug}/`}>
+          {tag.label}
+          <span class="tag-count">{tag.count}</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</StarlightPage>

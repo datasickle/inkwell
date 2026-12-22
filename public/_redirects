@@ -17,6 +17,6 @@
 
 # 旧站入口与订阅
 /posts/ /blog/ 301
-/tags/ /blog/tags/ 301
+/blog/tags/ /tags/ 301
 /search/ /blog/ 301
 /rss.xml /blog/rss.xml 301
