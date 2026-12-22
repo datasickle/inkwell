@@ -28,6 +28,17 @@ function makePostsGroup(label, collapsed, posts, pathname) {
   };
 }
 
+function makeAllPostsLink(isCurrent) {
+  return {
+    type: 'link',
+    label: 'All posts',
+    href: '/blog/',
+    isCurrent,
+    attrs: {},
+    badge: undefined,
+  };
+}
+
 function makeArchiveLink(isCurrent) {
   return {
     type: 'link',
@@ -85,7 +96,7 @@ export const onRequest = defineRouteMiddleware((context) => {
       }));
 
     starlightRoute.sidebar = [
-      makePostsGroup('All posts', true, posts, pathname),
+      makeAllPostsLink(pathname === '/blog'),
       makePostsGroup('Recent posts', false, posts.slice(0, 5), pathname),
       {
         type: 'group',
@@ -123,12 +134,7 @@ export const onRequest = defineRouteMiddleware((context) => {
   const allIndexAfter = sidebar.findIndex(
     (item) => item.type === 'link' && item.label === 'All posts',
   );
-
-  sidebar.splice(
-    allIndexAfter,
-    1,
-    makePostsGroup('All posts', true, posts, pathname),
-  );
+  if (allIndexAfter === -1) return;
   sidebar.splice(allIndexAfter + 1, 0, recent);
 
   const hasArchiveLink = sidebar.some(
