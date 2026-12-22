@@ -53,7 +53,9 @@ function makeAboutLink(isCurrent) {
 export const onRequest = defineRouteMiddleware((context) => {
   const { starlightRoute } = context.locals;
   const { starlightBlog } = context.locals;
-  if (!starlightRoute?.sidebar || !starlightBlog?.posts) return;
+  if (!starlightRoute) return;
+  starlightRoute.siteTitleHref = '/blog/';
+  if (!starlightRoute.sidebar || !starlightBlog?.posts) return;
 
   const pathname = normalizePath(context.url.pathname);
   const posts = starlightBlog.posts;
