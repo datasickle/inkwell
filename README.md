@@ -27,4 +27,4 @@ pnpm preview
 
 ## 部署
 
-Cloudflare Pages 构建命令 `pnpm build`，输出目录 `dist`。项目需要 Node.js 24（见 `.nvmrc`）。
+Cloudflare Pages 沿用旧项目：构建命令 `npm install --include=dev && npm run build`，输出目录 `dist`。项目需要 Node.js 24（见 `.nvmrc`）。若 Pages 项目的 `NODE_VERSION` 仍是旧的 22.22.2，`scripts/build.mjs` 会检测到并临时下载 Node 24 来运行 Astro 7；建议随后把 Pages 的 `NODE_VERSION` 改成 `24` 并删掉这段兜底。
