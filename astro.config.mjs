@@ -77,11 +77,15 @@ export default defineConfig({
           postCount: 8,
           recentPostCount: 5,
           authors: {
-            datasickle: { name: 'datasickle' },
+            datasickle: {
+              name: 'datasickle',
+              title: '偶尔记点东西。',
+              picture: '/avatar.png',
+            },
           },
           metrics: {
             readingTime: true,
-            words: false,
+            words: 'total',
           },
         }),
         blogSidebarPlugin,
