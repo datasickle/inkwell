@@ -27,7 +27,7 @@ pnpm preview
 
 ## 写作台
 
-- 源码在 `app/`，构建后复制到 `dist/app/`，线上地址为 `/app/`；左侧菜单和写作台顶部都提供返回博客入口。
+- 源码在 `app/`，构建后复制到 `dist/app/`，线上地址为 `/app/`，**不在博客菜单中展示**；写作台顶部提供返回博客入口。
 - 默认写文章到 `src/content/docs/blog/<slug>.md`，支持标题、日期、标签、摘要（`excerpt`）和正文 Markdown。旧站 `src/content/blog` 的本地设置会在首次打开时自动迁移。
 - 线上访问由 `functions/_middleware.js` 做 Basic Auth；需在 Cloudflare Pages 环境变量设置 `APP_PASS`（`APP_USER` 默认 `datasickle`）。
 
